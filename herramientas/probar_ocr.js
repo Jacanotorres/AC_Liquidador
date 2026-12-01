@@ -76,6 +76,6 @@ const sinMarca = T.interpretarOCR("LICENCIA DE TRANSITO\nPLACA MARCA LINEA\nABC1
 assert.strictEqual(sinMarca.es_tarjeta, true); assert.strictEqual(sinMarca.marca, null); assert.ok(sinMarca.dudas.length); ok++; console.log("OK   marca desconocida: queda en null con dudas");
 
 // Placas
-for (const [entrada, salida] of [["J15144", "JIS144"], ["A8C123", "ABC123"], ["XYZ12E", "XYZ12E"]]) assert.strictEqual(T.normalizarPlaca(entrada).placa, salida);
+for (const [entrada, salida] of [["A8C1Z3", "ABC123"], ["ABCI23", "ABC123"], ["A8C123", "ABC123"], ["XYZ12E", "XYZ12E"]]) assert.strictEqual(T.normalizarPlaca(entrada).placa, salida);
 assert.strictEqual(T.normalizarPlaca("ZZZ98").seguro, false); ok++; console.log("OK   placas");
 console.log(`\n${ok} pruebas pasaron`);

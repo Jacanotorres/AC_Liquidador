@@ -6,8 +6,8 @@ tablas del Ministerio guardadas en Supabase y las tarifas del decreto de Haciend
 
 ## Cómo se usa (3 pasos)
 
-1. **Vehículo.** Sube la foto de la tarjeta de propiedad (frente y reverso, tocando o arrastrando) o elige
-   el vehículo a mano. Si la línea no es única, se muestran las opciones del Ministerio con su avalúo
+1. **Vehículo.** Sube las dos fotos de la tarjeta de propiedad (frente y reverso, tocando o arrastrando) y
+   revisa lo leído, o elige el vehículo a mano. Si la línea no es única, se muestran las opciones del Ministerio con su avalúo
    para elegir la versión exacta.
 2. **Cotización.** Elige la operación (somos vendedores o somos compradores), escribe los valores y los
    trámites: la cotización se calcula sola mientras escribes. Se descarga en PDF. Ver "Los dos roles".
@@ -24,7 +24,8 @@ nuevo" borra la operación. En el celular, el valor final queda fijo abajo mient
 |---|---|
 | `index.html` | La página y su lógica. Configurar `CONFIG` al inicio del script. |
 | `cotizacion.js` | Cuentas de la cotización para cada rol del concesionario (sin pantalla, se prueba en Node). |
-| `tarjeta.js` | Lee la tarjeta de propiedad (OCR) y la busca en las tablas del Ministerio. |
+| `lectura.js` | Lee la tarjeta campo por campo desde las 2 fotos, vota y valida. |
+| `tarjeta.js` | Interpreta el texto de la tarjeta y la busca en las tablas del Ministerio. |
 | `formatos.js` | Llena la hoja Datos Basicos y deja un Excel por documento. |
 | `hoja.js`, `dibujo.js` | Leen una hoja de la plantilla y la dibujan en PDF y en la vista previa. |
 | `assets/` | Logo, íconos y `logo-runt.png` (copia en PNG del logo de RUNT del FUN). |
@@ -42,23 +43,36 @@ nuevo" borra la operación. En el celular, el valor final queda fijo abajo mient
 3. En `index.html`, completar `CONFIG`: `supabaseUrl`, `supabaseKey` (llave pública) y `concesionario`.
 4. Publicar `index.html` en cualquier hosting estático.
 
-## Cotización desde la foto de la tarjeta de propiedad
+## Lectura de la tarjeta de propiedad (2 fotos)
 
-La página lee la tarjeta con una foto y arma la cotización: valor, descuento, impuesto, SOAT,
-traspaso, tramitador y prenda. **Es gratis y no necesita llaves ni servidores:** el OCR
-([Tesseract.js](https://github.com/naptha/tesseract.js)) corre en el navegador de quien cotiza, la foto no
-sale del dispositivo y no se guarda. La primera vez descarga el lector (unos 15 MB, desde jsDelivr) y luego
-queda en caché.
+La página pide **dos fotos: frente y reverso** (cada una en su casilla; si llegan cambiadas se acomodan
+solas, y si son del mismo lado lo dice). **Es gratis y no necesita llaves ni servidores:** el OCR
+([Tesseract.js](https://github.com/naptha/tesseract.js)) corre en el navegador, las fotos no salen del
+dispositivo y no se guardan. La primera vez descarga el lector (unos 15 MB, desde jsDelivr).
 
-- `tarjeta.js` interpreta el texto leído: ubica la marca con las de las tablas del Ministerio, toma la
-  línea, el modelo, el cilindraje, la clase, el combustible y el servicio, y corrige la placa según su
-  formato (3 letras + 3 números). No inventa: lo que no se lee queda vacío y se avisa.
-- Siempre se muestran los datos leídos y varias opciones de línea con su avalúo para que la persona
-  confirme. La **placa** es el dato menos fiable del OCR: se puede editar y no entra en el cálculo.
-- Con buena luz, sin reflejos y la tarjeta ocupando buena parte de la foto, la lectura mejora mucho.
+Cómo lee (`lectura.js`):
+
+1. Busca en cada foto los títulos impresos (PLACA, MARCA, VIN, ORGANISMO…) y con ellos calcula dónde está la
+   tarjeta, aunque esté inclinada, de lado o al revés.
+2. La endereza, recorta **cada campo por separado** y lo lee cuatro veces con filtros distintos.
+3. Vota las lecturas y las comprueba: dígito de control del VIN (cuando empieza por 1 a 5), VIN/serie/chasis
+   entre sí, formato de placa, fechas reales y en orden, año modelo contra el VIN y listas de clase y servicio.
+4. Muestra 30 datos, cada uno junto a su recorte y con estado: verificado, revisar o no leído. Lo que no
+   queda verificado se confirma o se corrige, y pasa a los formatos (en ámbar mientras esté pendiente).
+
+- Los números exigen más coincidencias que las palabras. La limitación a la propiedad (prenda) y los demás
+  campos que suelen venir con `******` **nunca** se dan por vacíos sin que la persona lo confirme.
+- "Verificado" significa que las lecturas coinciden y pasan las comprobaciones, **no es una garantía**: antes
+  de firmar hay que comparar placa, VIN y cédula con la tarjeta.
+- Medición: en 10 versiones alteradas (giro, perspectiva, desenfoque, poca luz, ruido, de lado, al revés) de
+  las 2 fotos de **una sola tarjeta real**, acertó 286 de 300 campos (95,3 %); la lectura anterior, 101. De 215
+  campos marcados como verificados ninguno estaba mal. La plantilla se midió sobre esa misma tarjeta, así que
+  falta confirmarlo con tarjetas de otros vehículos.
+- Con la foto original de la cámara (no reenviada por WhatsApp), buena luz y la tarjeta llenando la foto, la
+  lectura mejora. El código de barras del reverso no se usa: no se pudo decodificar en las fotos de prueba.
+- `tarjeta.js` interpreta el texto completo (apoyo de la lectura por campos) y busca la línea en las tablas
+  del Ministerio; siempre se muestran las opciones con su avalúo para confirmar.
 - Si el OCR no sirve para una foto, el vehículo se elige a mano (marca, línea, año).
-- Pruebas: `node herramientas/probar_ocr.js` (intérprete de texto) y
-  `node herramientas/probar_coincidencia.js` (coincidencia con tu Supabase).
 - Traspaso, tramitador y prenda vienen precargados con valores de ejemplo (`CONFIG.tramites`); en
   pantalla se pueden cambiar y el navegador los recuerda. El SOAT se digita por cotización.
 
@@ -94,7 +108,7 @@ Detalles técnicos:
   `assets/logo-runt.png`, extraída de ese mismo archivo.
 - Para agregar otro documento: sumar una entrada a `DOCUMENTOS` en `index.html` con el nombre de su hoja.
 - La página debe servirse desde un servidor web (no con doble clic en `index.html`); al publicar, subir también
-  `plantillas/`, `assets/`, `hoja.js` y `dibujo.js`.
+  `plantillas/`, `assets/` y todos los `.js` (incluidos `lectura.js` y `cotizacion.js`).
 
 ### Actualizar o cambiar los formatos
 
@@ -163,6 +177,7 @@ El Ministerio publica la resolución en noviembre (la de 2027 debería salir a f
 ## Pruebas
 
 ```bash
+node herramientas/probar_lectura.js        # lectura por campos: geometría, validaciones y votación
 node herramientas/probar_ocr.js            # lectura e interpretación de la tarjeta (datos inventados)
 node herramientas/probar_coincidencia.js   # coincidencia con las tablas del Ministerio (usa tu Supabase)
 node herramientas/probar_cotizacion.js     # cuentas de los dos roles (vendedor y comprador)

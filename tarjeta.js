@@ -256,7 +256,7 @@
 
   const PARTICULAS = new Set(["DE", "DEL", "LA", "LAS", "LOS", "SAN", "SANTA", "VAN", "VON", "MC", "MAC"]);
 
-  /* "CANO DELGADO ANDRES EDUARDO" (la tarjeta pone apellidos primero) -> 2 apellidos + nombres.
+  /* "PEREZ GOMEZ ANA MARIA" (la tarjeta pone apellidos primero) -> 2 apellidos + nombres.
      Une las partículas ("DE LA CRUZ", "DEL RIO") con el apellido que sigue. Es una sugerencia editable. */
   function separarNombre(tokens) {
     const unidades = [];
@@ -291,7 +291,7 @@
   }
 
   const api = { norm, decidirTabla, elegirMarca, rankearLineas, anioParaTabla, cilindrajeANumero,
-    interpretarOCR, interpretarReverso, normalizarPlaca, separarNombre, consensoVIN };
+    interpretarOCR, interpretarReverso, similitud, lev, normalizarPlaca, separarNombre, consensoVIN };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Tarjeta = api;
 })(typeof window !== "undefined" ? window : globalThis);

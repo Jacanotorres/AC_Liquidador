@@ -62,7 +62,7 @@
     return {
       marca: d.marca, linea: d.linea, modelo: d.modelo, clase: d.clase, carroceria: d.carroceria,
       cilindraje: d.cilindraje_cc, motor: d.motor, vin: d.vin, chasis: d.chasis || d.vin, color: d.color,
-      placa: d.placa, capacidad: d.pasajeros, ciudad_matricula: d.ciudad_matricula,
+      placa: d.placa, capacidad: d.pasajeros, potencia: d.potencia, ciudad_matricula: d.ciudad_matricula,
       p_apellido1: p.apellido1, p_apellido2: p.apellido2, p_nombre1: p.nombre1, p_nombre2: p.nombre2,
       p_cedula: p.documento,
     };

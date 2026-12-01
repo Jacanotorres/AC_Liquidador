@@ -221,8 +221,37 @@
   .zona .z-t { font-size: 16.5px; font-weight: 700; letter-spacing: -.005em; }
   .zona .z-s { font-size: 13px; color: var(--muted); font-weight: 500; }
   .consejos { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-  .minis { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-  .minis img { height: 58px; width: auto; border-radius: 10px; box-shadow: var(--elev-xs); }
+  /* Las dos caras de la tarjeta, cada una en su hueco */
+  .caras { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 559px) { .caras { grid-template-columns: 1fr; } }
+  .cara { justify-content: center; min-height: 186px; padding: 22px 16px; }
+  .cara img { max-width: 100%; max-height: 190px; border-radius: 10px; box-shadow: var(--elev-xs); }
+  .cara img[hidden], .cara.con-foto svg, .cara.con-foto .z-s { display: none; }
+  .cara.con-foto .z-t { font-size: 13px; }
+  .cara .z-s.cambiar { display: none; }
+  .cara.con-foto .z-s.cambiar { display: block; color: var(--azul-texto); }
+  .caras.ocupado { pointer-events: none; opacity: .75; }
+
+  /* Revisión de lo leído: cada dato junto al pedazo de la tarjeta de donde salió */
+  #revision { margin-top: 26px; }
+  .rev-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .rev-cab h4 { margin: 0; font-size: 15px; }
+  #rev-cuenta { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .rev-intro { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .rev-lado { margin: 22px 0 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-texto); }
+  .rev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .rev-fila { border-radius: 14px; padding: 12px 14px; box-shadow: var(--elev-xs); border-left: 3px solid transparent; min-width: 0; }
+  .rev-fila[data-estado="revisar"], .rev-fila[data-estado="falta"], .rev-fila[data-estado="vacio"] { border-left-color: #f0a91c; }
+  .rev-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .rev-top label { margin: 0; font-size: 12.5px; font-weight: 700; }
+  .rev-badge { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: var(--warn-soft); color: var(--warn); white-space: nowrap; }
+  .rev-fila[data-estado="ok"] .rev-badge, .rev-fila[data-estado="confirmado"] .rev-badge { background: var(--ok-soft); color: var(--ok); }
+  .rev-fila canvas { display: block; width: 100%; height: 50px; object-fit: contain; object-position: left; border-radius: 8px; }
+  .rev-edit { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+  .rev-edit textarea { resize: vertical; line-height: 1.4; }
+  .rev-edit input, .rev-edit textarea { flex: 1 0 100%; min-width: 0; padding-left: 12px; padding-right: 12px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+  .rev-edit button { flex: none; }
+  .rev-nota { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
   details.priv { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
   details.priv summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
   details.priv svg { width: 14px; height: 14px; flex: none; color: var(--azul-texto); }
@@ -358,7 +387,7 @@
   </header>
 
   <nav class="pasos no-print" aria-label="Pasos de la cotización">
-    <button type="button" class="paso activo" data-paso="1" aria-current="step"><span class="n">1</span><span class="t">Vehículo<small id="paso1-sub">Foto o a mano</small></span></button>
+    <button type="button" class="paso activo" data-paso="1" aria-current="step"><span class="n">1</span><span class="t">Vehículo<small id="paso1-sub">Fotos o a mano</small></span></button>
     <button type="button" class="paso" data-paso="2"><span class="n">2</span><span class="t">Cotización<small id="paso2-sub">Valores y trámites</small></span></button>
     <button type="button" class="paso" data-paso="3"><span class="n">3</span><span class="t">Formatos<small id="paso3-sub">Excel de compra</small></span></button>
   </nav>
@@ -375,7 +404,7 @@
     <!-- ============ PASO 1: VEHÍCULO ============ -->
     <section id="paso-1" class="panel no-print" aria-labelledby="h-paso1">
       <h2 class="titulo-paso" id="h-paso1" tabindex="-1">¿Qué vehículo es?</h2>
-      <p class="intro">Sube la foto de la tarjeta de propiedad y lo leemos por ti. Si no la tienes a la mano, puedes elegirlo a mano.</p>
+      <p class="intro">Sube las dos fotos de la tarjeta de propiedad (frente y reverso) y la leemos por ti. Si no la tienes a la mano, puedes elegirlo a mano.</p>
 
       <div class="seg modo" role="radiogroup" aria-label="Cómo identificar el vehículo">
         <label><input type="radio" name="modo" value="foto" checked> Con la foto de la tarjeta</label>
@@ -384,20 +413,37 @@
 
       <div class="apila">
         <div class="card" id="modo-foto">
-          <h3 class="card-t">Foto de la tarjeta de propiedad</h3>
-          <label class="zona" id="zona" for="foto">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
-            <span class="z-t">Toma o sube la foto de la tarjeta</span>
-            <span class="z-s">Puedes elegir el frente y el reverso a la vez, o arrastrarlas hasta aquí</span>
-            <span class="consejos"><span class="chip">Buena luz</span><span class="chip">Sin reflejos</span><span class="chip">Tarjeta completa y derecha</span></span>
-            <input id="foto" type="file" accept="image/*" multiple>
-          </label>
-          <div class="minis" id="minis"></div>
+          <h3 class="card-t">Fotos de la tarjeta de propiedad</h3>
+          <div class="caras" id="caras">
+            <label class="zona cara" id="zona-frente" for="foto-frente">
+              <img id="img-frente" alt="Foto del frente de la tarjeta" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+              <span class="z-t">1 · Frente</span>
+              <span class="z-s">El lado con la placa y el VIN</span>
+              <span class="z-s cambiar">Tocar para cambiar</span>
+              <input id="foto-frente" type="file" accept="image/*" multiple>
+            </label>
+            <label class="zona cara" id="zona-reverso" for="foto-reverso">
+              <img id="img-reverso" alt="Foto del reverso de la tarjeta" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2A1 1 0 0 1 10.2 4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+              <span class="z-t">2 · Reverso</span>
+              <span class="z-s">El lado con el código de barras</span>
+              <span class="z-s cambiar">Tocar para cambiar</span>
+              <input id="foto-reverso" type="file" accept="image/*" multiple>
+            </label>
+          </div>
+          <div class="consejos"><span class="chip">Foto original, no la reenviada por WhatsApp</span><span class="chip">La tarjeta llenando la foto</span><span class="chip">Buena luz y sin reflejos</span></div>
           <div class="msg ok" id="foto-estado" role="status" hidden></div>
           <div class="msg aviso" id="foto-aviso" hidden></div>
+          <section id="revision" aria-labelledby="rev-t" hidden>
+            <div class="rev-cab"><h4 id="rev-t">Revisa lo leído</h4><span id="rev-cuenta" role="status"></span></div>
+            <p class="rev-intro">Compara cada dato con el recorte de tu tarjeta. Los marcados en ámbar necesitan que los confirmes o los corrijas. Antes de firmar documentos, mira también placa, VIN y cédula aunque salgan verificados.</p>
+            <div class="msg aviso" id="rev-prenda" hidden></div>
+            <div id="rev-lista"></div>
+          </section>
           <details class="priv">
-            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Tu foto no sale de este dispositivo</summary>
-            <p>La lectura se hace en tu propio dispositivo: la foto no se envía a ningún servidor y no se guarda. También se lee el nombre y la cédula del propietario para llenar los formatos; esos datos tampoco salen de aquí. La primera vez descarga el lector de texto (unos 15 MB). Revisa siempre lo leído.</p>
+            <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Tus fotos no salen de este dispositivo</summary>
+            <p>La lectura se hace en tu propio dispositivo: las fotos no se envían a ningún servidor y no se guardan. También se lee el nombre y la cédula del propietario para llenar los formatos; esos datos tampoco salen de aquí. La primera vez descarga el lector de texto (unos 15 MB). Revisa siempre lo leído.</p>
           </details>
         </div>
 
@@ -626,6 +672,7 @@
 </div>
 
 <script src="tarjeta.js"></script>
+<script src="lectura.js"></script>
 <script src="formatos.js"></script>
 <script src="hoja.js"></script>
 <script src="dibujo.js"></script>
@@ -800,7 +847,7 @@ function actualizarPasos() {
   const ok3 = descargado;
   const marcar = (n, hecho) => document.querySelector(`.paso[data-paso="${n}"]`).classList.toggle("hecho", hecho);
   marcar(1, ok1); marcar(2, ok2); marcar(3, ok3);
-  $("paso1-sub").textContent = ok1 ? (($("placa").value.trim() || nombreVehiculo() || "Listo")) : "Foto o a mano";
+  $("paso1-sub").textContent = ok1 ? (($("placa").value.trim() || nombreVehiculo() || "Listo")) : "Fotos o a mano";
   $("paso2-sub").textContent = ok2 && ultimo.total ? COP.format(ultimo.total) : "Valores y trámites";
   $("paso3-sub").textContent = llenos ? `${llenos} de ${total} campos` : "Excel de compra";
 }
@@ -845,7 +892,12 @@ function actualizarBarraTotal() {
 const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 let lector = null;        // worker de Tesseract, se reutiliza entre fotos
 let marcasConocidas = null;
-let urlsMinis = [];
+const LADOS = ["frente", "reverso"];
+const fotos = { frente: null, reverso: null };
+const urlsFotos = {};
+let lecturaSeq = 0;       // para descartar una lectura si cambian las fotos o empiezan de nuevo
+let leyendo = false;
+let revision = null;      // resultado campo por campo de Lectura.combinar
 
 function cargarTesseract() {
   if (window.Tesseract) return Promise.resolve(window.Tesseract);
@@ -858,25 +910,49 @@ function cargarTesseract() {
   });
 }
 
-async function obtenerLector(avance) {
+async function obtenerLector() {
   if (lector) return lector;
   const T = await cargarTesseract();
-  lector = await T.createWorker("spa", 1, {
-    logger: (m) => { if (m.status === "recognizing text") avance(Math.round(m.progress * 100)); },
-  });
+  lector = await T.createWorker("spa", 1);
   return lector;
 }
 
-/* La foto se amplía a ~2800 px de lado largo: el texto de la tarjeta es pequeño y así se lee mejor. */
+/* La foto -> imagen en grises. Se conserva el detalle de la original (hasta 3200 px de lado). */
 async function prepararImagen(archivo) {
   let bmp;
   try { bmp = await createImageBitmap(archivo); } // respeta la orientación EXIF
   catch (e) { throw new Error("No se pudo abrir la imagen. Usa una foto JPG o PNG."); }
-  const esc = Math.min(4, 2800 / Math.max(bmp.width, bmp.height));
+  const esc = Math.min(1, 3200 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * esc); c.height = Math.round(bmp.height * esc);
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return c;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  const p = x.getImageData(0, 0, c.width, c.height).data;
+  const d = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < d.length; i++) d[i] = (p[4 * i] * 299 + p[4 * i + 1] * 587 + p[4 * i + 2] * 114) / 1000;
+  return { w: c.width, h: c.height, d };
+}
+
+function pintarGris(lienzo, img) {
+  lienzo.width = img.w; lienzo.height = img.h;
+  const x = lienzo.getContext("2d"), datos = x.createImageData(img.w, img.h);
+  for (let i = 0; i < img.d.length; i++) {
+    datos.data[4 * i] = datos.data[4 * i + 1] = datos.data[4 * i + 2] = img.d[i]; datos.data[4 * i + 3] = 255;
+  }
+  x.putImageData(datos, 0, 0);
+}
+
+/* El lector de texto con la forma que espera lectura.js */
+async function crearOCR() {
+  const w = await obtenerLector();
+  return async (img, o) => {
+    await w.setParameters({ tessedit_pageseg_mode: o.linea ? "7" : o.disperso ? "11" : "3", tessedit_char_whitelist: o.permitidos || "" });
+    const { data } = await w.recognize(new Blob([Lectura.aBMP(img)], { type: "image/bmp" }));
+    return {
+      texto: data.text, confianza: data.confidence,
+      palabras: (data.words || []).map((p) => ({ texto: p.text, x: (p.bbox.x0 + p.bbox.x1) / 2, y: (p.bbox.y0 + p.bbox.y1) / 2 })),
+    };
+  };
 }
 
 /* Marcas de todas las tablas del Ministerio: sirven para ubicar la marca dentro del texto leído. */
@@ -887,61 +963,183 @@ async function cargarMarcasConocidas() {
   return marcasConocidas;
 }
 
-async function textoDeFoto(archivo, etiqueta) {
-  const estado = $("foto-estado");
-  estado.textContent = `${etiqueta}Preparando la foto…`;
-  const imagen = await prepararImagen(archivo);
-  estado.textContent = `${etiqueta}Cargando el lector de texto (solo la primera vez)…`;
-  const w = await obtenerLector((p) => { estado.textContent = `${etiqueta}Leyendo la tarjeta… ${p} %`; });
-  const { data } = await w.recognize(imagen);
-  return data.text;
+function pintarCara(lado) {
+  const f = fotos[lado], img = $("img-" + lado);
+  if (urlsFotos[lado]) URL.revokeObjectURL(urlsFotos[lado]);
+  urlsFotos[lado] = f ? URL.createObjectURL(f) : null;
+  if (f) img.src = urlsFotos[lado]; else img.removeAttribute("src");
+  img.hidden = !f;
+  $("zona-" + lado).classList.toggle("con-foto", !!f);
 }
 
-/* Una o varias fotos (frente y reverso, en cualquier orden) -> los datos de la tarjeta unidos. */
-async function leerFotos(archivos) {
-  const marcas = await cargarMarcasConocidas();
-  let frente = null, reverso = null;
-  for (let i = 0; i < archivos.length; i++) {
-    const texto = await textoDeFoto(archivos[i], archivos.length > 1 ? `Foto ${i + 1} de ${archivos.length}: ` : "");
-    const d = Tarjeta.interpretarOCR(texto, marcas);
-    const r = Tarjeta.interpretarReverso(texto);
-    if (d.marca && !frente) frente = d;
-    else if (r.es_reverso && !reverso) reverso = r;
+function ocultarRevision() {
+  revision = null; $("revision").hidden = true; $("rev-lista").innerHTML = "";
+}
+
+/* Una foto elegida va a su casilla; dos a la vez llenan las dos. Se lee cuando están ambas. */
+function recibirFotos(archivos, lado) {
+  if (leyendo || !archivos.length) return;
+  mostrarError("");
+  if (archivos.length > 2) { mostrarError("Son solo dos fotos: el frente y el reverso de la tarjeta."); return; }
+  const destinos = archivos.length === 2 ? LADOS : [lado];
+  destinos.forEach((l, i) => { fotos[l] = archivos[i]; pintarCara(l); });
+  lecturaSeq++; ocultarRevision(); $("foto-aviso").hidden = true;
+  const falta = LADOS.find((l) => !fotos[l]);
+  if (falta) {
+    $("foto-estado").hidden = false;
+    $("foto-estado").textContent = `Ahora sube la foto del ${falta}.`;
+    return;
   }
-  if (!frente) {
-    if (reverso && reverso.ciudad) $("f-ciudad_matricula").value = reverso.ciudad;
-    throw new Error(reverso
-      ? "Esa foto es el reverso. Sube también el frente de la tarjeta (el lado con la placa y la marca)."
-      : "No pude leer la tarjeta. Toma otra foto con más luz y sin reflejos, o elige el vehículo a mano.");
-  }
-  if (reverso && reverso.ciudad) frente.ciudad_matricula = reverso.ciudad;
-  return frente;
+  procesarFotos();
 }
 
-function pintarMiniaturas(archivos) {
-  urlsMinis.forEach((u) => URL.revokeObjectURL(u)); urlsMinis = [];
-  const cont = $("minis"); cont.innerHTML = "";
-  archivos.forEach((f, i) => {
-    const u = URL.createObjectURL(f); urlsMinis.push(u);
-    const img = document.createElement("img"); img.src = u; img.alt = `Foto ${i + 1} de la tarjeta`;
-    cont.append(img);
-  });
-}
+function quitarFoto(lado) { fotos[lado] = null; pintarCara(lado); }
 
-async function procesarFotos(archivos) {
-  if (!archivos.length) return;
-  mostrarError(""); $("foto-aviso").hidden = true;
-  pintarMiniaturas(archivos);
+async function procesarFotos() {
+  const seq = ++lecturaSeq;
   const estado = $("foto-estado");
-  estado.hidden = false; estado.classList.add("leyendo"); estado.textContent = "Preparando la foto…";
+  const decir = (t) => { if (seq === lecturaSeq) estado.textContent = t; };
+  leyendo = true; $("caras").classList.add("ocupado");
+  LADOS.forEach((l) => { $("foto-" + l).disabled = true; });
+  estado.hidden = false; estado.classList.add("leyendo"); decir("Preparando las fotos…");
   try {
-    const d = await leerFotos(archivos);
+    const marcas = await cargarMarcasConocidas();
+    decir("Cargando el lector de texto (solo la primera vez)…");
+    const ocr = await crearOCR();
+    const lados = [];
+    for (let i = 0; i < LADOS.length; i++) {
+      const etiqueta = `Foto ${i + 1} de 2 · `;
+      decir(etiqueta + "Preparando…");
+      const l = await Lectura.leerLado(await prepararImagen(fotos[LADOS[i]]), ocr, (t) => decir(etiqueta + t));
+      if (seq !== lecturaSeq) return;
+      if (!l.lado) {
+        quitarFoto(LADOS[i]);
+        throw new Error(`No encontré la tarjeta en la foto del ${LADOS[i]}. Tómala de nuevo con la tarjeta completa, derecha, con buena luz y llenando la foto.`);
+      }
+      lados.push(l);
+    }
+    if (lados[0].lado === lados[1].lado) {
+      const sobra = lados[0].lado, falta = LADOS.find((l) => l !== sobra);
+      quitarFoto(falta);
+      if (!fotos[sobra]) { fotos[sobra] = fotos[falta]; pintarCara(sobra); }
+      throw new Error(`Las dos fotos son del ${sobra}. Falta la del ${falta}.`);
+    }
+    if (lados[0].lado !== "frente") {          // llegaron cambiadas: se acomodan solas
+      [fotos.frente, fotos.reverso] = [fotos.reverso, fotos.frente]; LADOS.forEach(pintarCara); lados.reverse();
+    }
     estado.classList.remove("leyendo");
-    llenarCamposFormato(d);
+    revision = Lectura.combinar(lados, marcas);
+    pintarRevision(lados);
+    const d = Lectura.aTarjeta(revision);
+    llenarCamposFormato();
     try { await aplicarTarjeta(d); }
     catch (e) { mostrarError(e.message + " Los formatos de Excel sí se pueden llenar con lo leído."); }
-  } catch (e) { estado.hidden = true; mostrarError(e.message); }
-  finally { estado.classList.remove("leyendo"); actualizarResumen(); }
+    const chicas = lados.filter((l) => l.tarjetaPx < 900).map((l) => l.lado);
+    if (chicas.length) {
+      const av = $("foto-aviso");
+      av.textContent = `La tarjeta se ve pequeña en la foto del ${chicas.join(" y del ")}. Para leer con más precisión, tómala más cerca o sube la original de la cámara. ` + (av.hidden ? "" : av.textContent);
+      av.hidden = false;
+    }
+    $("revision").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    if (seq === lecturaSeq) { estado.hidden = true; mostrarError(e.message); }
+  } finally {
+    leyendo = false; $("caras").classList.remove("ocupado");
+    LADOS.forEach((l) => { $("foto-" + l).disabled = false; });
+    estado.classList.remove("leyendo"); actualizarResumen();
+  }
+}
+
+/* ---------- Revisión campo por campo ---------- */
+
+/* Campo de la lectura -> campos de los formatos que se llenan con él. */
+const CAMPO_FORMATO = {
+  placa: ["placa"], marca: ["marca"], linea: ["linea"], modelo: ["modelo"], clase: ["clase"], carroceria: ["carroceria"],
+  cilindraje: ["cilindraje"], color: ["color"], capacidad: ["capacidad"], motor: ["motor"], vin: ["vin"], chasis: ["chasis"],
+  potencia: ["potencia"], organismo: ["ciudad_matricula"], propietario: ["p_apellido1", "p_apellido2", "p_nombre1", "p_nombre2"],
+  identificacion: ["p_cedula"],
+};
+const LARGOS = new Set(["propietario", "organismo", "limitacion"]);   // van en dos renglones
+/* Si se corrigen estos, hay que volver a buscar el vehículo en las tablas del Ministerio. */
+const CAMPOS_VEHICULO = new Set(["placa", "marca", "linea", "modelo", "cilindraje", "clase", "carroceria", "combustible", "servicio"]);
+const PENDIENTE = (c) => c.estado !== "ok" && c.estado !== "confirmado";
+const INSIGNIAS = { ok: "Verificado", confirmado: "Confirmado por ti", revisar: "Revisar", falta: "No se leyó", vacio: "¿Está vacío?" };
+
+function pintarFila(fila, c) {
+  fila.dataset.estado = c.estado;
+  fila.querySelector(".rev-badge").textContent = INSIGNIAS[c.estado];
+  fila.querySelector(".rev-nota").textContent = c.nota || "";
+  fila.querySelector(".rev-edit button").hidden = !PENDIENTE(c);
+  fila.querySelector(".rev-edit button").textContent = c.estado === "vacio" && !c.valor ? "Sí, está vacío" : "Confirmar";
+}
+
+function actualizarCuentaRevision() {
+  const todos = Object.values(revision), pendientes = todos.filter(PENDIENTE).length;
+  $("rev-cuenta").textContent = pendientes
+    ? `${todos.length - pendientes} de ${todos.length} listos · ${pendientes} por confirmar`
+    : `Los ${todos.length} datos están verificados o confirmados`;
+  const prenda = revision.limitacion;
+  $("rev-prenda").hidden = !(prenda && prenda.valor);
+  if (prenda && prenda.valor) $("rev-prenda").textContent = `Atención: la tarjeta tiene texto en "Limitación a la propiedad" (${prenda.valor}). Verifica si hay una prenda antes de cerrar el negocio.`;
+}
+
+/* Lo que se corrige o confirma en la revisión pasa a los formatos. */
+function sincronizarFormato(id) {
+  const valores = Formatos.valoresDesdeTarjeta(Lectura.aTarjeta(revision));
+  for (const f of CAMPO_FORMATO[id] || []) {
+    const i = $("f-" + f);
+    if (!i) continue;
+    i.value = String(valores[f] ?? "").toUpperCase();
+    i.classList.toggle("dudoso", PENDIENTE(revision[id]));
+  }
+  if (id === "placa") $("placa").value = (revision.placa.valor || "").toUpperCase();
+  actualizarProgreso();
+}
+
+async function volverABuscarVehiculo() {
+  mostrarError("");
+  try { await aplicarTarjeta(Lectura.aTarjeta(revision)); }
+  catch (e) { mostrarError(e.message + " Los formatos de Excel sí se pueden llenar con lo leído."); }
+  actualizarBoton();
+}
+
+function pintarRevision(lados) {
+  const lista = $("rev-lista"); lista.innerHTML = "";
+  for (const l of lados) {
+    const h = document.createElement("h5"); h.className = "rev-lado"; h.textContent = l.lado === "frente" ? "Frente" : "Reverso";
+    const grid = document.createElement("div"); grid.className = "rev-grid";
+    lista.append(h, grid);
+    for (const id of Object.keys(Lectura.PLANTILLAS[l.lado].campos)) {
+      const c = revision[id], etiqueta = Lectura.CAMPOS[id].etiqueta;
+      const fila = document.createElement("div"); fila.className = "rev-fila"; fila.dataset.id = id;
+      fila.innerHTML = `<div class="rev-top"><label for="rv-${id}"></label><span class="rev-badge"></span></div><canvas role="img"></canvas>
+        <div class="rev-edit">${LARGOS.has(id) ? `<textarea id="rv-${id}" rows="2" autocomplete="off" spellcheck="false"></textarea>` : `<input id="rv-${id}" type="text" autocomplete="off" spellcheck="false">`}<button type="button" class="suave">Confirmar</button></div><small class="rev-nota"></small>`;
+      fila.querySelector("label").textContent = etiqueta;
+      const lienzo = fila.querySelector("canvas");
+      lienzo.setAttribute("aria-label", "Recorte de la tarjeta: " + etiqueta);
+      pintarGris(lienzo, l.recortes[id]);
+      const caja = fila.querySelector(".rev-edit input, .rev-edit textarea");
+      caja.value = c.valor || ""; caja.placeholder = c.estado === "vacio" ? "Sin dato" : "Escríbelo mirando el recorte";
+      caja.addEventListener("input", () => {
+        const valor = caja.value.toUpperCase().replace(/\s+/g, " ").trim();
+        c.valor = valor || null; c.estado = valor ? "confirmado" : Lectura.CAMPOS[id].tipo === "libre" ? "vacio" : "falta"; c.nota = "";
+        const esVin = Lectura.CAMPOS[id].tipo === "vin";
+        if (esVin && valor.length === 17 && /^[1-5]/.test(valor)) {
+          if (Lectura.controlVIN(valor)) c.nota = "Dígito de control correcto.";
+          else { c.estado = "revisar"; c.nota = "El dígito de control no cuadra: revisa cada carácter."; }
+        } else if (esVin && valor && valor.length !== 17) { c.estado = "revisar"; c.nota = `Un VIN tiene 17 caracteres y aquí hay ${valor.length}.`; }
+        pintarFila(fila, c); sincronizarFormato(id); actualizarCuentaRevision();
+      });
+      if (CAMPOS_VEHICULO.has(id)) caja.addEventListener("change", volverABuscarVehiculo);
+      fila.querySelector("button").addEventListener("click", () => {
+        c.estado = "confirmado"; c.nota = ""; pintarFila(fila, c); sincronizarFormato(id); actualizarCuentaRevision();
+      });
+      pintarFila(fila, c);
+      grid.append(fila);
+    }
+  }
+  $("revision").hidden = false;
+  actualizarCuentaRevision();
 }
 
 /* Busca la línea en la tabla preferida y, si no hay un parecido claro, en las demás. */
@@ -978,7 +1176,6 @@ async function aplicarTarjeta(d) {
   $("foto-estado").textContent = "Leído: " + partes.join(" · ") + ". Revisa que sea correcto.";
 
   const avisos = [];
-  if (d.dudas && d.dudas.length) avisos.push("Datos dudosos en la foto: " + d.dudas.join("; ") + ".");
   if (!mejor) {
     avisos.push(`No encontré la marca ${d.marca || ""} en las tablas del Ministerio. Elígela a mano.`);
     $("foto-aviso").textContent = avisos.join(" "); $("foto-aviso").hidden = false;
@@ -1000,7 +1197,6 @@ async function aplicarTarjeta(d) {
   const { aviso: avisoAnio } = Tarjeta.anioParaTabla(l0.anios, d.modelo);
   if (avisoAnio) avisos.push(avisoAnio);
   $("foto-aviso").textContent = avisos.join(" "); $("foto-aviso").hidden = !avisos.length;
-  $("candidatas").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 async function mostrarCandidatas(ranking, d) {
@@ -1136,19 +1332,24 @@ function guardarEmpresa() {
   guardar("ac.empresa", JSON.stringify(g));
 }
 
-/* Lo leído de la tarjeta se escribe en los campos; los que el OCR confunde con facilidad quedan marcados. */
-function llenarCamposFormato(d) {
-  const v = Formatos.valoresDesdeTarjeta(d);
-  for (const [id, valor] of Object.entries(v)) {
-    const i = $("f-" + id);
-    if (!i || valor === undefined || valor === null || valor === "") continue;
-    i.value = String(valor).toUpperCase();
-    if (i.dataset.revisar) i.classList.add("dudoso");
+/* Lo leído de la tarjeta se escribe en los campos; lo que no está verificado queda en ámbar. */
+function llenarCamposFormato() {
+  const valores = Formatos.valoresDesdeTarjeta(Lectura.aTarjeta(revision));
+  let pendientes = 0;
+  for (const [id, ids] of Object.entries(CAMPO_FORMATO)) {
+    const dudoso = !revision[id] || PENDIENTE(revision[id]);
+    for (const f of ids) {
+      const i = $("f-" + f);
+      if (!i) continue;
+      i.value = String(valores[f] ?? "").toUpperCase();
+      i.classList.toggle("dudoso", dudoso && !!i.value);
+    }
+    if (dudoso) pendientes++;
   }
-  const sinLeer = ["ciudad_matricula"].filter((id) => !$("f-" + id).value).length
-    ? " La ciudad de matrícula viene en el reverso de la tarjeta: sube esa foto o escríbela." : "";
   const av = $("formato-aviso");
-  av.textContent = "Revisa los campos con borde ámbar (placa, motor, VIN, chasis y cédula) contra la tarjeta: el OCR los confunde." + sinLeer;
+  av.textContent = pendientes
+    ? "Los campos con borde ámbar no quedaron verificados: compáralos con la tarjeta (en el paso 1 tienes el recorte de cada uno)."
+    : "Los datos de la tarjeta salieron verificados. Antes de firmar, compara placa, VIN y cédula con la tarjeta.";
   av.hidden = false;
   actualizarProgreso();
 }
@@ -1584,8 +1785,8 @@ function guardarTramites() {
 
 function nueva() {
   ultimo = null; tarjeta = null; descargado = false; lineas = [];
-  $("foto-estado").hidden = true; $("foto-aviso").hidden = true; $("minis").innerHTML = "";
-  urlsMinis.forEach((u) => URL.revokeObjectURL(u)); urlsMinis = [];
+  $("foto-estado").hidden = true; $("foto-aviso").hidden = true;
+  lecturaSeq++; LADOS.forEach(quitarFoto); ocultarRevision();
   ocultarCandidatas(); limpiarCamposFormato();
   $("form").reset(); cambiarModo("foto"); alternarEstado(); cargarTramites(); cargarRol();
   $("descuento-hint").hidden = true;
@@ -1646,16 +1847,18 @@ $("form").addEventListener("submit", (e) => { e.preventDefault(); programarCalcu
 $("pdf").addEventListener("click", descargarPDF);
 $("nueva").addEventListener("click", () => { if (!ultimo && !tarjeta && !$("placa").value || confirm("¿Empezar de nuevo? Se borrarán los datos de esta operación.")) nueva(); });
 
-// Foto: elegir o arrastrar
-$("foto").addEventListener("change", (ev) => { const a = [...ev.target.files]; ev.target.value = ""; procesarFotos(a); });
-const zona = $("zona");
-["dragenter", "dragover"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.add("arrastrando"); }));
-["dragleave", "drop"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.remove("arrastrando"); }));
-zona.addEventListener("drop", (e) => {
-  const imgs = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
-  if (!imgs.length) { mostrarError("Suelta una imagen (JPG o PNG) de la tarjeta."); return; }
-  procesarFotos(imgs);
-});
+// Fotos: elegir o arrastrar, cada una en su casilla
+for (const lado of LADOS) {
+  $("foto-" + lado).addEventListener("change", (ev) => { const a = [...ev.target.files]; ev.target.value = ""; recibirFotos(a, lado); });
+  const zona = $("zona-" + lado);
+  ["dragenter", "dragover"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.add("arrastrando"); }));
+  ["dragleave", "drop"].forEach((t) => zona.addEventListener(t, (e) => { e.preventDefault(); zona.classList.remove("arrastrando"); }));
+  zona.addEventListener("drop", (e) => {
+    const imgs = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
+    if (!imgs.length) { mostrarError("Suelta una imagen (JPG o PNG) de la tarjeta."); return; }
+    recibirFotos(imgs, lado);
+  });
+}
 
 // Formatos
 $("vista-cerrar").addEventListener("click", () => $("vista").close());
