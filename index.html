@@ -4,257 +4,236 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotizador de vehículos · AC Studio</title>
-<meta name="theme-color" content="#16213c">
-<link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
+<link rel="icon" type="image/png" href="assets/favicon-gris.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-gris.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap">
 <style>
-  /* Neumorfismo (soft UI) con la identidad de AC Studio. Todas las superficies tienen el mismo color del fondo
-     y se ven en relieve o hundidas gracias a dos sombras suaves: una clara (la luz) y una oscura. No hay
-     degradados. El azul de la marca marca lo activo y lo elegido, y el rojo es solo un detalle. Modo oscuro por
-     defecto; el claro sigue la preferencia del sistema. */
+  /* Estilo formal y monocromático: solo escala de grises, superficies planas, líneas finas, esquinas casi rectas
+     y títulos con serifa. Sin color, los estados se distinguen por la forma: lo que falta por revisar lleva borde
+     grueso o punteado y etiqueta rellena; lo verificado, etiqueta de contorno con ✓. Modo oscuro por defecto;
+     el claro sigue la preferencia del sistema. */
   :root {
     color-scheme: dark;
-    --bg: #16213c;
-    --ink: #e8edf9;
-    --muted: #9aa9c8;
-    --sc: #20305a;           /* sombra clara */
-    --so: #0c1429;           /* sombra oscura */
-    --line-fuerte: #3a4c7a;
-    --azul: #2b69ee;         /* relleno de botones: blanco encima cumple 4,5:1 */
-    --azul-texto: #6fa8ff;   /* azul para texto sobre el fondo oscuro */
-    --rojo: #ff4338;
-    --accent-hover: #2359d3;
-    --accent-soft: rgba(59, 130, 255, .16);
-    --danger: #ff9a93; --danger-soft: rgba(255, 67, 56, .13);
-    --warn: #ffd48a; --warn-soft: rgba(255, 184, 64, .11);
-    --ok: #7fd9a6; --ok-soft: rgba(48, 200, 120, .11);
-    --option-bg: #16213c;
-    --elev: 8px 8px 18px var(--so), -8px -8px 18px var(--sc);
-    --elev-s: 5px 5px 11px var(--so), -5px -5px 11px var(--sc);
-    --elev-xs: 3px 3px 6px var(--so), -3px -3px 6px var(--sc);
-    --inset: inset 6px 6px 12px var(--so), inset -6px -6px 12px var(--sc);
-    --inset-s: inset 4px 4px 8px var(--so), inset -4px -4px 8px var(--sc);
-    --inset-xs: inset 2px 2px 4px var(--so), inset -2px -2px 4px var(--sc);
+    --bg: #111111;
+    --panel: #191919;
+    --panel-2: #222222;
+    --ink: #ededed;
+    --muted: #a6a6a6;
+    --linea: #313131;
+    --linea-fuerte: #6e6e6e;   /* bordes de controles: 3:1 contra el panel */
+    --boton: #ededed;
+    --boton-ink: #111111;
+    --boton-hover: #cfcfcf;
+    --option-bg: #191919;
+    --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
       color-scheme: light;
-      --bg: #e4e9f2;
-      --ink: #0b1430;
-      --muted: #52618a;
-      --sc: #ffffff;
-      --so: #b6c1d9;
-      --line-fuerte: #9fadcb;
-      --azul: #1f5fe0; --azul-texto: #1a54c8; --rojo: #d92d27;
-      --accent-hover: #174fc0;
-      --accent-soft: rgba(31, 95, 224, .10);
-      --danger: #b3261e; --danger-soft: rgba(217, 45, 39, .10);
-      --warn: #7a4b00; --warn-soft: rgba(240, 169, 28, .16);
-      --ok: #1b6b3a; --ok-soft: rgba(27, 107, 58, .10);
+      --bg: #f1f1f1;
+      --panel: #ffffff;
+      --panel-2: #f6f6f6;
+      --ink: #161616;
+      --muted: #5a5a5a;
+      --linea: #d6d6d6;
+      --linea-fuerte: #878787;
+      --boton: #1c1c1c;
+      --boton-ink: #ffffff;
+      --boton-hover: #3d3d3d;
       --option-bg: #ffffff;
     }
   }
-  @media (max-width: 559px) {
-    :root {
-      --elev: 6px 6px 13px var(--so), -6px -6px 13px var(--sc);
-      --elev-s: 4px 4px 8px var(--so), -4px -4px 8px var(--sc);
-      --inset: inset 4px 4px 9px var(--so), inset -4px -4px 9px var(--sc);
-      --inset-s: inset 3px 3px 6px var(--so), inset -3px -3px 6px var(--sc);
-    }
-  }
   * { box-sizing: border-box; }
-  ::selection { background: var(--azul); color: #fff; }
+  ::selection { background: var(--ink); color: var(--bg); }
   body {
     margin: 0; color: var(--ink); background: var(--bg);
-    font: 16px/1.55 "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font: 16px/1.55 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 20px 96px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 96px; }
 
-  /* Marca */
-  .marca { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--so); box-shadow: 0 1px 0 var(--sc); }
-  .simbolo { height: 44px; width: auto; display: block; }
-  .marca-texto { line-height: 1.1; }
-  .studio { font-weight: 600; font-size: 16px; letter-spacing: .5em; text-indent: .1em; }
-  .lema { font-size: 9px; letter-spacing: .42em; color: var(--muted); margin-top: 5px; font-weight: 500; }
-  .marca-acciones { margin-left: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .dealer {
-    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
-    border-radius: 10px; padding: 9px 16px; background: var(--bg); box-shadow: var(--inset-xs);
-  }
-  .hero { margin: 28px 0 22px; }
-  h1 { margin: 0; font-size: clamp(25px, 4.8vw, 33px); line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
-  .barra { display: flex; margin: 14px 0 12px; }
-  .barra i { display: block; width: 30px; height: 3px; }
-  .barra i:first-child { background: var(--azul); }
-  .barra i:last-child { background: var(--rojo); }
-  .lead { margin: 0; color: var(--muted); max-width: 64ch; font-size: 15px; }
+  /* Membrete */
+  .marca { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+  .simbolo { height: 34px; width: auto; display: block; filter: brightness(0) invert(1); }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .simbolo { filter: brightness(0); } }
+  .marca-texto { line-height: 1.1; border-left: 1px solid var(--linea-fuerte); padding-left: 14px; }
+  .studio { font-weight: 600; font-size: 14px; letter-spacing: .46em; }
+  .lema { font-size: 8.5px; letter-spacing: .34em; color: var(--muted); margin-top: 5px; font-weight: 500; }
+  .marca-acciones { margin-left: auto; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .dealer { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .hero { margin: 30px 0 22px; }
+  h1, .titulo-paso, .vista-cab h3, .doc h3, .quote-head strong { font-family: var(--serif); }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 4.6vw, 34px); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+  .lead { margin: 0; color: var(--muted); max-width: 66ch; font-size: 15px; }
   @media (max-width: 559px) {
     .wrap { padding: 18px 16px 96px; }
-    .simbolo { height: 36px; }
-    .studio { font-size: 14px; letter-spacing: .4em; }
-    .lema { font-size: 8px; letter-spacing: .3em; margin-top: 3px; }
-    .marca { gap: 10px; padding-bottom: 14px; }
+    .simbolo { height: 27px; }
+    .studio { font-size: 12px; letter-spacing: .38em; }
+    .lema { font-size: 7.5px; letter-spacing: .24em; margin-top: 4px; }
+    .marca { gap: 10px; padding-bottom: 12px; }
+    .marca-texto { padding-left: 10px; }
     .marca-acciones { margin-left: 0; width: 100%; justify-content: space-between; flex-wrap: nowrap; gap: 10px; }
-    .dealer { font-size: 10px; padding: 7px 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dealer { font-size: 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .marca-acciones .suave { white-space: nowrap; min-height: 38px; padding: 6px 12px; }
-    .hero { margin: 16px 0 12px; }
+    .hero { margin: 18px 0 12px; }
     .hero .lead { display: none; }
-    .barra { margin: 10px 0 0; }
-    h1 { font-size: 23px; }
-    .titulo-paso { font-size: 19px; }
+    h1 { font-size: 24px; }
+    .titulo-paso { font-size: 20px; }
   }
 
-  /* Pasos: botones en relieve; el activo se ve hundido y lleva el azul de la marca */
+  /* Pasos: pestañas numeradas; la activa lleva una regla gruesa */
   .pasos {
-    position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-    margin: 0 -10px 12px; padding: 12px 12px 18px; background: var(--bg);
+    position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr);
+    margin: 0 0 22px; background: var(--bg); border-bottom: 1px solid var(--linea);
   }
+  .sin-cotizacion .pasos { grid-template-columns: repeat(2, 1fr); }
   .paso {
-    display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; min-height: 62px;
-    background: var(--bg); border: 0; border-radius: 16px; color: var(--muted); box-shadow: var(--elev-s);
+    display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 6px 12px; min-height: 66px;
+    background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); margin-bottom: -1px;
   }
   .paso .n {
-    flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12.5px;
-    color: var(--muted); background: var(--bg); box-shadow: var(--inset-xs); transition: background .15s, color .15s;
+    flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12.5px;
+    color: var(--muted); border: 1px solid var(--linea-fuerte);
   }
-  .paso .t { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; line-height: 1.25; min-width: 0; }
-  .paso .t small { font-weight: 500; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .paso:hover:not(.activo) { color: var(--ink); }
-  .paso.activo { color: var(--ink); box-shadow: var(--inset-s); }
-  .paso.activo .n { background: var(--azul); color: #fff; box-shadow: var(--elev-xs); }
-  .paso.hecho .n { color: var(--azul-texto); font-size: 0; }
-  .paso.hecho .n::after { content: "✓"; font-size: 15px; font-weight: 700; }
-  .paso.hecho.activo .n { background: var(--azul); color: #fff; }
+  .paso .t { display: flex; flex-direction: column; font-weight: 600; font-size: 14px; line-height: 1.3; min-width: 0; letter-spacing: .02em; }
+  .paso .t small { font-weight: 400; font-size: 12px; letter-spacing: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button.paso:hover:not(:disabled) { color: var(--ink); background: transparent; border-color: transparent; border-bottom-color: var(--linea-fuerte); }
+  button.paso.activo, button.paso.activo:hover:not(:disabled) { color: var(--ink); border-bottom-color: var(--ink); }
+  .paso.activo .n { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .paso.hecho .n { color: var(--ink); border-color: var(--ink); font-size: 0; }
+  .paso.hecho .n::after { content: "✓"; font-size: 14px; font-weight: 700; }
+  .paso.hecho.activo .n { color: var(--bg); }
   @media (max-width: 559px) {
-    .pasos { gap: 10px; margin: 0 -8px 10px; padding: 10px 8px 14px; }
-    .paso { padding: 10px 4px; gap: 6px; flex-direction: column; text-align: center; justify-content: center; border-radius: 14px; }
-    .paso .t { align-items: center; font-size: 12.5px; }
+    .paso { padding: 10px 4px 9px; gap: 8px; min-height: 56px; justify-content: center; }
+    .paso .t { font-size: 13px; }
     .paso .t small { display: none; }
+    .sin-cotizacion .paso .t small { display: block; font-size: 11px; max-width: 110px; }
   }
 
   .resumen {
-    display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 24px; padding: 14px 18px;
-    background: var(--bg); border-left: 4px solid var(--azul); border-radius: 14px; box-shadow: var(--elev-s);
+    display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 22px; padding: 12px 18px;
+    background: var(--panel); border: 1px solid var(--linea); border-left: 3px solid var(--ink); border-radius: 4px;
   }
-  .resumen .r-nombre { font-weight: 700; font-size: 15px; }
+  .resumen .r-nombre { font-weight: 600; font-size: 15px; }
   .resumen .r-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 4px 11px; border-radius: 8px; color: var(--muted); background: var(--bg); box-shadow: var(--inset-xs); }
+  .chip { font-size: 11.5px; font-weight: 500; letter-spacing: .02em; padding: 3px 10px; border-radius: 3px; color: var(--muted); border: 1px solid var(--linea); }
   .resumen .r-total { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .resumen .r-total small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; text-align: right; }
 
   .panel { animation: aparece .2s ease; }
   @keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
-  .titulo-paso { margin: 4px 0 4px; font-size: 21px; font-weight: 700; letter-spacing: -.01em; outline: none; }
-  .intro { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; max-width: 70ch; }
+  .titulo-paso { margin: 4px 0 4px; font-size: 23px; font-weight: 600; outline: none; }
+  .intro { margin: 0 0 22px; color: var(--muted); font-size: 14.5px; max-width: 72ch; }
 
-  .grid { display: grid; gap: 28px; grid-template-columns: 1fr; }
-  @media (min-width: 860px) { .grid { grid-template-columns: 1.05fr .95fr; align-items: start; } .col-cot { position: sticky; top: 108px; } }
-  .apila > * + * { margin-top: 26px; }
+  .grid { display: grid; gap: 24px; grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .grid { grid-template-columns: 1.05fr .95fr; align-items: start; } .col-cot { position: sticky; top: 90px; } }
+  .apila > * + * { margin-top: 20px; }
 
-  .card { background: var(--bg); border-radius: 20px; padding: 24px; box-shadow: var(--elev); }
-  .card-t { margin: 0 0 18px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; display: flex; align-items: center; }
-  .card-t::before { content: ""; width: 3px; height: 13px; background: var(--azul); margin-right: 10px; flex: none; border-radius: 2px; }
+  .card { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 24px; }
+  .card-t { margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--linea); font-size: 11.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+  @media (max-width: 559px) { .card { padding: 18px 16px; } }
 
   .field { margin-bottom: 18px; }
-  label, .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; letter-spacing: .01em; }
+  label, .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
   .hint { font-size: 12.5px; color: var(--muted); margin-top: 7px; line-height: 1.5; }
-  .hint.err { color: var(--danger); }
-  select, input[type="text"], input[type="password"] {
-    width: 100%; min-height: 48px; padding: 10px 16px; font: inherit; font-size: 15px; color: var(--ink);
-    background: var(--bg); border: 0; border-radius: 12px; box-shadow: var(--inset-s);
-    transition: box-shadow .15s;
+  .hint.err { color: var(--ink); font-weight: 600; }
+  select, input[type="text"], input[type="password"], textarea {
+    width: 100%; min-height: 46px; padding: 10px 13px; font: inherit; font-size: 15px; color: var(--ink);
+    background: var(--panel-2); border: 1px solid var(--linea-fuerte); border-radius: 4px;
   }
+  select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), textarea:hover { border-color: var(--ink); }
   select option { background: var(--option-bg); color: var(--ink); }
-  input::placeholder { color: var(--muted); opacity: .75; }
-  select:focus-visible, input:focus-visible { outline: 2px solid var(--azul-texto); outline-offset: 2px; }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+  select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   select:disabled, input:disabled { opacity: .5; cursor: not-allowed; }
   button:focus-visible, .seg label:has(input:focus-visible), .zona:has(input:focus-visible), .filebtn:has(input:focus-visible), .cand:has(input:focus-visible) {
-    outline: 2px solid var(--azul-texto); outline-offset: 3px;
+    outline: 2px solid var(--ink); outline-offset: 3px;
   }
   .row { display: grid; gap: 16px; grid-template-columns: 1fr; }
   @media (min-width: 520px) { .row.two { grid-template-columns: 1fr 1fr; } }
 
-  .seg { display: flex; gap: 6px; padding: 5px; border-radius: 14px; background: var(--bg); box-shadow: var(--inset-s); }
+  .seg { display: flex; border: 1px solid var(--linea-fuerte); border-radius: 4px; overflow: visible; background: var(--panel); }
   .seg label {
-    flex: 1; margin: 0; padding: 9px 12px; text-align: center; font-weight: 500; cursor: pointer; font-size: 14.5px; border-radius: 10px;
-    min-height: 42px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s;
+    flex: 1; margin: 0; padding: 9px 12px; text-align: center; font-weight: 500; cursor: pointer; font-size: 14.5px; color: var(--muted);
+    min-height: 44px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s;
   }
+  .seg label + label { border-left: 1px solid var(--linea-fuerte); }
   .seg input, .filebtn input, .zona input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
-  .seg label:has(input:checked) { background: var(--azul); color: #fff; font-weight: 600; box-shadow: var(--elev-xs); }
-  .seg.modo { margin-bottom: 22px; max-width: 480px; }
+  .seg label:has(input:checked) { background: var(--boton); color: var(--boton-ink); font-weight: 600; }
+  .seg.modo { margin-bottom: 20px; max-width: 480px; }
 
   button, .filebtn {
-    font: inherit; font-size: 14.5px; min-height: 48px; padding: 10px 20px; border-radius: 12px; cursor: pointer;
-    border: 0; background: var(--bg); color: var(--ink); box-shadow: var(--elev-s); transition: box-shadow .12s, color .15s, background .15s;
+    font: inherit; font-size: 14.5px; font-weight: 500; min-height: 46px; padding: 10px 20px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--linea-fuerte); background: var(--panel); color: var(--ink); transition: background .12s, border-color .12s, color .12s;
   }
-  button:hover:not(:disabled) { color: var(--azul-texto); }
-  button:active:not(:disabled) { box-shadow: var(--inset-s); }
-  .filebtn {
-    display: flex; align-items: center; justify-content: center; text-align: center; margin: 0; font-weight: 600; position: relative;
-    color: #fff; background: var(--azul);
-  }
-  .filebtn:hover { background: var(--accent-hover); }
-  .filebtn:active { box-shadow: var(--inset-s); }
-  .filebtn.alt { background: var(--bg); color: var(--ink); }
-  .filebtn.alt:hover { color: var(--azul-texto); background: var(--bg); }
-  button.primary { font-weight: 700; letter-spacing: .02em; color: #fff; background: var(--azul); }
-  button.primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
-  button.suave { min-height: 40px; padding: 7px 16px; font-size: 13px; font-weight: 600; border-radius: 11px; }
-  button:disabled { opacity: .45; cursor: not-allowed; box-shadow: var(--elev-xs); }
-  .pasos-nav { display: flex; gap: 16px; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; }
-  .pasos-nav .primary { flex: 1 1 240px; }
+  button:hover:not(:disabled) { border-color: var(--ink); background: var(--panel-2); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  .filebtn { display: flex; align-items: center; justify-content: center; text-align: center; margin: 0; font-weight: 600; position: relative; color: var(--boton-ink); background: var(--boton); border-color: var(--boton); }
+  .filebtn:hover { background: var(--boton-hover); }
+  .filebtn.alt { background: var(--panel); color: var(--ink); border-color: var(--linea-fuerte); }
+  .filebtn.alt:hover { background: var(--panel-2); }
+  button.primary { font-weight: 600; letter-spacing: .015em; color: var(--boton-ink); background: var(--boton); border-color: var(--boton); }
+  button.primary:hover:not(:disabled) { background: var(--boton-hover); border-color: var(--boton-hover); color: var(--boton-ink); }
+  button.suave { min-height: 38px; padding: 6px 15px; font-size: 13px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .pasos-nav { display: flex; gap: 14px; justify-content: space-between; margin-top: 28px; flex-wrap: wrap; }
+  .pasos-nav .primary, .pasos-nav #ir-cot { flex: 1 1 240px; }
   .pasos-nav .atras { flex: 0 1 auto; }
 
-  /* Zona de la foto: un hueco hundido donde se suelta la tarjeta */
+  /* Zona de la foto: un recuadro punteado donde se suelta la tarjeta */
   .zona {
     position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer;
-    padding: 32px 18px; border-radius: 16px; margin: 0; background: var(--bg); box-shadow: var(--inset);
-    outline: 1.5px dashed var(--line-fuerte); outline-offset: -10px; transition: outline-color .15s, background .15s;
+    padding: 32px 18px; border-radius: 4px; margin: 0; background: var(--panel-2); border: 1px dashed var(--linea-fuerte);
+    transition: border-color .15s, background .15s;
   }
-  .zona:hover, .zona.arrastrando { outline-color: var(--azul); }
-  .zona.arrastrando { background: var(--accent-soft); }
-  .zona svg { width: 42px; height: 42px; color: var(--azul-texto); }
-  .zona .z-t { font-size: 16.5px; font-weight: 700; letter-spacing: -.005em; }
-  .zona .z-s { font-size: 13px; color: var(--muted); font-weight: 500; }
-  .consejos { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
-  /* Las dos caras de la tarjeta, cada una en su hueco */
-  .caras { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .zona:hover, .zona.arrastrando { border-color: var(--ink); }
+  .zona.arrastrando { background: var(--panel); border-style: solid; }
+  .zona svg { width: 36px; height: 36px; color: var(--muted); }
+  .zona .z-t { font-size: 16px; font-weight: 600; }
+  .zona .z-s { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .consejos { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  /* Las dos caras de la tarjeta, cada una en su recuadro */
+  .caras { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 559px) { .caras { grid-template-columns: 1fr; } }
   .cara { justify-content: center; min-height: 186px; padding: 22px 16px; }
-  .cara img { max-width: 100%; max-height: 190px; border-radius: 10px; box-shadow: var(--elev-xs); }
+  .cara.con-foto { border-style: solid; }
+  .cara img { max-width: 100%; max-height: 190px; border-radius: 3px; filter: grayscale(1); }
   .cara img[hidden], .cara.con-foto svg, .cara.con-foto .z-s { display: none; }
   .cara.con-foto .z-t { font-size: 13px; }
   .cara .z-s.cambiar { display: none; }
-  .cara.con-foto .z-s.cambiar { display: block; color: var(--azul-texto); }
-  .caras.ocupado { pointer-events: none; opacity: .75; }
+  .cara.con-foto .z-s.cambiar { display: block; text-decoration: underline; text-underline-offset: 3px; }
+  .caras.ocupado { pointer-events: none; opacity: .65; }
 
   /* Revisión de lo leído: cada dato junto al pedazo de la tarjeta de donde salió */
   #revision { margin-top: 26px; }
-  .rev-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .rev-cab h4 { margin: 0; font-size: 15px; }
-  #rev-cuenta { font-size: 12.5px; font-weight: 700; color: var(--muted); }
-  .rev-intro { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-  .rev-lado { margin: 22px 0 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-texto); }
-  .rev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
-  .rev-fila { border-radius: 14px; padding: 12px 14px; box-shadow: var(--elev-xs); border-left: 3px solid transparent; min-width: 0; }
-  .rev-fila[data-estado="revisar"], .rev-fila[data-estado="falta"], .rev-fila[data-estado="vacio"] { border-left-color: #f0a91c; }
+  .rev-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--linea); padding-bottom: 8px; }
+  .rev-cab h4 { margin: 0; font-family: var(--serif); font-size: 18px; }
+  #rev-cuenta { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .rev-intro { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .rev-lado { margin: 22px 0 10px; font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .rev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .rev-fila { border: 1px solid var(--linea); border-radius: 4px; padding: 12px 14px; min-width: 0; }
+  .rev-fila[data-estado="revisar"], .rev-fila[data-estado="falta"], .rev-fila[data-estado="vacio"] {
+    border-color: var(--ink); border-left-width: 5px; background: var(--panel-2);
+  }
   .rev-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .rev-top label { margin: 0; font-size: 12.5px; font-weight: 700; }
-  .rev-badge { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: var(--warn-soft); color: var(--warn); white-space: nowrap; }
-  .rev-fila[data-estado="ok"] .rev-badge, .rev-fila[data-estado="confirmado"] .rev-badge { background: var(--ok-soft); color: var(--ok); }
-  .rev-fila canvas { display: block; width: 100%; height: 50px; object-fit: contain; object-position: left; border-radius: 8px; }
+  .rev-top label { margin: 0; font-size: 12.5px; font-weight: 600; }
+  .rev-badge { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; border-radius: 3px; padding: 2px 8px; white-space: nowrap; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); }
+  .rev-badge::before { content: "! "; }
+  .rev-fila[data-estado="ok"] .rev-badge, .rev-fila[data-estado="confirmado"] .rev-badge { background: transparent; color: var(--muted); border-color: var(--linea-fuerte); font-weight: 600; }
+  .rev-fila[data-estado="ok"] .rev-badge::before, .rev-fila[data-estado="confirmado"] .rev-badge::before { content: "✓ "; }
+  .rev-fila canvas { display: block; width: 100%; height: 50px; object-fit: contain; object-position: left; border-radius: 2px; }
   .rev-edit { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 10px; }
   .rev-edit textarea { resize: vertical; line-height: 1.4; }
-  .rev-edit input, .rev-edit textarea { flex: 1 0 100%; min-width: 0; padding-left: 12px; padding-right: 12px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+  .rev-edit input, .rev-edit textarea { flex: 1 0 100%; min-width: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-transform: uppercase; }
   .rev-edit button { flex: none; }
   .rev-nota { display: block; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
   details.priv { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
   details.priv summary { cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-  details.priv svg { width: 14px; height: 14px; flex: none; color: var(--azul-texto); }
+  details.priv svg { width: 14px; height: 14px; flex: none; }
   details.priv p { margin: 8px 0 0; line-height: 1.55; }
   #foto-estado.leyendo::before {
     content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%;
@@ -262,88 +241,91 @@
   }
   @keyframes gira { to { transform: rotate(360deg); } }
 
-  .msg { border-radius: 12px; padding: 12px 16px; margin-top: 16px; font-size: 13.5px; border-left: 3px solid transparent; box-shadow: var(--inset-xs); }
-  .error { background: var(--danger-soft); color: var(--danger); border-left-color: var(--danger); }
-  .aviso { background: var(--warn-soft); color: var(--warn); border-left-color: var(--warn); }
-  .ok { background: var(--ok-soft); color: var(--ok); border-left-color: var(--ok); }
+  /* Mensajes: el error va invertido, el aviso con borde fuerte y la confirmación discreta */
+  .msg { border-radius: 4px; padding: 12px 16px; margin-top: 16px; font-size: 13.5px; background: var(--panel-2); border: 1px solid var(--linea); border-left: 3px solid var(--linea-fuerte); }
+  .aviso { border-color: var(--ink); border-left-width: 5px; font-weight: 500; }
+  .error { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .error::before { content: "Atención · "; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; }
   .empty { color: var(--muted); font-size: 14.5px; }
   #error { margin: 0 0 20px; }
 
-  fieldset { border: 0; border-radius: 14px; margin: 0 0 18px; padding: 16px 18px 6px; min-width: 0; box-shadow: var(--inset-s); }
-  legend { font-size: 11.5px; font-weight: 700; padding: 0 8px; letter-spacing: .14em; text-transform: uppercase; color: var(--azul-texto); }
-  fieldset.card { padding: 24px; margin-bottom: 0; border-radius: 20px; box-shadow: var(--elev); }
-  fieldset.card legend { padding: 0 8px; }
+  fieldset { border: 1px solid var(--linea); border-radius: 4px; margin: 0 0 18px; padding: 16px 18px 6px; min-width: 0; }
+  legend { font-size: 11px; font-weight: 700; padding: 0 8px; letter-spacing: .18em; text-transform: uppercase; }
+  fieldset.card { padding: 24px; margin-bottom: 0; border-radius: 6px; }
   .cand {
-    display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; margin-bottom: 14px; cursor: pointer;
-    font-weight: 500; font-size: 14px; background: var(--bg); box-shadow: var(--elev-xs); transition: box-shadow .12s, color .15s;
+    display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 4px; margin-bottom: 10px; cursor: pointer;
+    font-weight: 500; font-size: 14px;
   }
-  .cand:hover { color: var(--azul-texto); }
-  .cand:has(input:checked) { box-shadow: var(--inset-xs), 0 0 0 2px var(--azul); color: var(--ink); }
-  .cand input { margin: 0; flex: none; width: 18px; height: 18px; accent-color: var(--azul); }
+  .cand:hover { border-color: var(--linea-fuerte); }
+  .cand:has(input:checked) { border-color: var(--ink); background: var(--panel-2); box-shadow: inset 3px 0 0 var(--ink); }
+  .cand input { margin: 0; flex: none; width: 18px; height: 18px; accent-color: var(--ink); }
   .cand span.v { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
   .cand span.n { min-width: 0; overflow-wrap: anywhere; }
   .check { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
-  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--azul); }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 
-  details.grupo { border-radius: 16px; padding: 4px 18px 6px; margin-bottom: 20px; background: var(--bg); box-shadow: var(--elev-s); }
-  details.grupo > summary { cursor: pointer; font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; padding: 14px 0; }
-  details.grupo > summary::marker { color: var(--azul-texto); }
-  details.grupo > summary .cuenta { float: right; letter-spacing: .04em; text-transform: none; color: var(--muted); font-weight: 600; }
-  details.grupo > summary .cuenta.completo { color: var(--azul-texto); }
-  .campos { display: grid; gap: 0 18px; grid-template-columns: 1fr; padding-top: 6px; }
+  details.grupo { border: 1px solid var(--linea); border-radius: 4px; padding: 0 18px 4px; margin-bottom: 14px; }
+  details.grupo > summary { cursor: pointer; font-weight: 700; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; padding: 15px 0; }
+  details.grupo[open] > summary { border-bottom: 1px solid var(--linea); margin-bottom: 10px; }
+  details.grupo > summary .cuenta { float: right; letter-spacing: .04em; text-transform: none; color: var(--muted); font-weight: 500; }
+  details.grupo > summary .cuenta.completo { color: var(--ink); }
+  details.grupo > summary .cuenta.completo::before { content: "✓ "; }
+  .campos { display: grid; gap: 0 16px; grid-template-columns: 1fr; padding-top: 6px; }
   @media (min-width: 560px) { .campos { grid-template-columns: 1fr 1fr; } }
   @media (min-width: 860px) { .campos { grid-template-columns: 1fr 1fr 1fr; } }
-  input.dudoso { box-shadow: var(--inset-s), 0 0 0 2px #f0a91c; }
-  .docs { display: grid; gap: 22px; margin-bottom: 30px; }
-  .doc { display: grid; gap: 16px; align-items: center; padding: 20px 22px; border-radius: 18px; background: var(--bg); box-shadow: var(--elev-s); }
+  input[type="text"].dudoso { border: 2px dashed var(--ink); padding: 9px 12px; }
+
+  /* Documentos: una sola lista, como un índice de expediente */
+  .docs { margin-bottom: 30px; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; counter-reset: doc; }
+  .doc { display: grid; gap: 14px; align-items: center; padding: 20px 22px; counter-increment: doc; }
+  .doc + .doc { border-top: 1px solid var(--linea); }
   @media (min-width: 760px) { .doc { grid-template-columns: 1fr auto; gap: 28px; } }
-  .doc h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; letter-spacing: -.005em; display: flex; align-items: center; gap: 10px; }
-  .doc h3::before { content: ""; width: 3px; height: 15px; background: var(--azul); border-radius: 2px; flex: none; }
+  .doc h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
   .doc p { margin: 0; font-size: 13px; color: var(--muted); max-width: 56ch; }
-  .doc .acciones { display: flex; gap: 12px; flex-wrap: wrap; }
-  .doc .acciones button { min-height: 44px; padding: 8px 18px; font-size: 14px; }
-  .subtitulo { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-  dialog.vista { border: 0; padding: 0; border-radius: 20px; background: var(--bg); color: var(--ink); box-shadow: var(--elev); width: min(1000px, 96vw); max-height: 92vh; overflow: hidden; }
+  .doc .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .doc .acciones button { min-height: 42px; padding: 8px 17px; font-size: 14px; }
+  .subtitulo { margin: 0 0 12px; font-size: 11.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  dialog.vista { border: 1px solid var(--linea-fuerte); padding: 0; border-radius: 6px; background: var(--panel); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); width: min(1000px, 96vw); max-height: 92vh; overflow: hidden; }
   dialog.vista[open] { display: flex; flex-direction: column; }
-  dialog.vista::backdrop { background: rgba(6, 12, 30, .78); }
-  .vista-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--so); box-shadow: 0 1px 0 var(--sc); }
-  .vista-cab h3 { margin: 0; font-size: 15px; font-weight: 700; }
-  .vista-cuerpo { overflow: auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 22px; flex: 1 1 auto; min-height: 220px; }
-  .vista-cuerpo canvas { width: 100%; height: auto; display: block; background: #fff; border-radius: 4px; box-shadow: var(--elev-xs); }
-  .vista-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--so); box-shadow: 0 -1px 0 var(--sc); }
+  dialog.vista::backdrop { background: rgba(0, 0, 0, .72); }
+  .vista-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--linea); }
+  .vista-cab h3 { margin: 0; font-size: 17px; font-weight: 600; }
+  .vista-cuerpo { overflow: auto; padding: 22px 20px; display: flex; flex-direction: column; gap: 22px; flex: 1 1 auto; min-height: 220px; background: var(--bg); }
+  .vista-cuerpo canvas { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+  .vista-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid var(--linea); }
   .vista-pie .hint { margin: 0 auto 0 0; }
   @media (max-width: 559px) {
-    dialog.vista { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; }
+    dialog.vista { width: 100vw; max-width: 100vw; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; border: 0; }
     .vista-cuerpo { padding: 16px 12px; }
     .vista-cuerpo canvas { width: 760px; max-width: none; }   /* a lo ancho, con desplazamiento, para poder leerla */
     .vista-pie button { flex: 1 1 130px; }
   }
-  .progreso { margin: 20px 0 22px; }
-  .progreso .barra-p { height: 10px; border-radius: 6px; background: var(--bg); box-shadow: var(--inset-xs); overflow: hidden; }
-  .progreso .barra-p i { display: block; height: 100%; width: 0; background: var(--azul); border-radius: 6px; transition: width .3s; }
+  .progreso { margin: 0 0 20px; }
+  .progreso .barra-p { height: 4px; background: var(--linea); overflow: hidden; }
+  .progreso .barra-p i { display: block; height: 100%; width: 0; background: var(--ink); transition: width .3s; }
   .progreso .txt { font-size: 12.5px; color: var(--muted); margin-top: 8px; font-weight: 500; }
 
   /* Cotización */
   .quote-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .quote-head strong { font-size: 17px; letter-spacing: .01em; }
+  .quote-head strong { font-size: 18px; }
   .quote-head .no { font-size: 12.5px; color: var(--muted); white-space: pre-line; }
   dl { margin: 0; }
-  .line { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--so); box-shadow: 0 1px 0 var(--sc); font-size: 14.5px; }
+  .line { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--linea); font-size: 14.5px; }
   .line dt { color: var(--muted); }
   .line dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .line.fuerte dt { color: var(--ink); font-weight: 600; }
-  .total { margin-top: 24px; background: var(--bg); border-left: 4px solid var(--azul); border-radius: 14px; padding: 18px 20px; box-shadow: var(--inset); }
-  .total .t { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; display: flex; align-items: center; }
-  .total .t::before { content: ""; width: 7px; height: 7px; background: var(--rojo); margin-right: 8px; flex: none; }
-  .total .v { font-size: clamp(28px, 6.2vw, 36px); font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; letter-spacing: -.015em; }
+  .total { margin-top: 22px; background: var(--panel-2); border: 1px solid var(--ink); border-radius: 4px; padding: 16px 20px; }
+  .total .t { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .total .v { font-family: var(--serif); font-size: clamp(28px, 6.2vw, 36px); font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
   .note { font-size: 12px; color: var(--muted); margin: 18px 0 0; line-height: 1.55; }
   .actions { display: flex; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
   .actions button { flex: 1 1 140px; }
   [hidden] { display: none !important; }
+  .sin-cotizacion .solo-cot { display: none !important; }
 
   .barra-total {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 12px;
-    padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); box-shadow: 0 -6px 16px var(--so);
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--linea-fuerte);
   }
   .barra-total small { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .barra-total strong { font-size: 20px; font-variant-numeric: tabular-nums; }
@@ -352,16 +334,16 @@
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
   @media print {
-    :root { --bg:#fff; --ink:#000; --muted:#444; --so:#ccc; --sc:#fff; }
+    :root { --bg:#fff; --panel:#fff; --panel-2:#fff; --ink:#000; --muted:#444; --linea:#ccc; }
     *, *::before { box-shadow: none !important; }
     body { background: #fff !important; color: #000; }
     .no-print, .hero .lead, .pasos, .resumen, .col-form, .pasos-nav, .barra-total, .titulo-paso, .intro, .marca-acciones .btn-nueva { display: none !important; }
     .grid { display: block; margin-top: 0; }
-    .card { padding: 0; background: #fff; }
+    .card { padding: 0; border: 0; }
     .col-cot { position: static; }
+    .simbolo { filter: brightness(0) !important; }
     .studio, .lema { color: #000; }
-    .total { border: 1px solid #bbb; border-left: 4px solid #1f5fe0; }
-    .line { border-bottom: 1px solid #ccc; }
+    .total { border: 1px solid #000; }
   }
 </style>
 </head>
@@ -381,14 +363,13 @@
     </div>
     <div class="hero">
       <h1>Cotizador de vehículos</h1>
-      <div class="barra" aria-hidden="true"><i></i><i></i></div>
       <p class="lead">En 3 pasos: identifica el vehículo, arma la cotización y descarga los formatos de compra.</p>
     </div>
   </header>
 
   <nav class="pasos no-print" aria-label="Pasos de la cotización">
     <button type="button" class="paso activo" data-paso="1" aria-current="step"><span class="n">1</span><span class="t">Vehículo<small id="paso1-sub">Fotos o a mano</small></span></button>
-    <button type="button" class="paso" data-paso="2"><span class="n">2</span><span class="t">Cotización<small id="paso2-sub">Valores y trámites</small></span></button>
+    <button type="button" class="paso solo-cot" data-paso="2"><span class="n">2</span><span class="t">Cotización<small id="paso2-sub">Valores y trámites</small></span></button>
     <button type="button" class="paso" data-paso="3"><span class="n">3</span><span class="t">Formatos<small id="paso3-sub">Excel de compra</small></span></button>
   </nav>
 
@@ -397,7 +378,7 @@
   <div class="resumen no-print" id="resumen" hidden aria-live="polite">
     <div class="r-nombre" id="r-nombre"></div>
     <div class="r-chips" id="r-chips"></div>
-    <div class="r-total" id="r-total" hidden><small id="r-total-t">Valor final</small><span id="r-total-v"></span></div>
+    <div class="r-total solo-cot" id="r-total" hidden><small id="r-total-t">Valor final</small><span id="r-total-v"></span></div>
   </div>
 
   <form id="form" novalidate>
@@ -406,7 +387,7 @@
       <h2 class="titulo-paso" id="h-paso1" tabindex="-1">¿Qué vehículo es?</h2>
       <p class="intro">Sube las dos fotos de la tarjeta de propiedad (frente y reverso) y la leemos por ti. Si no la tienes a la mano, puedes elegirlo a mano.</p>
 
-      <div class="seg modo" role="radiogroup" aria-label="Cómo identificar el vehículo">
+      <div class="seg modo solo-cot" role="radiogroup" aria-label="Cómo identificar el vehículo">
         <label><input type="radio" name="modo" value="foto" checked> Con la foto de la tarjeta</label>
         <label><input type="radio" name="modo" value="mano"> Elegirlo a mano</label>
       </div>
@@ -437,7 +418,7 @@
           <div class="msg aviso" id="foto-aviso" hidden></div>
           <section id="revision" aria-labelledby="rev-t" hidden>
             <div class="rev-cab"><h4 id="rev-t">Revisa lo leído</h4><span id="rev-cuenta" role="status"></span></div>
-            <p class="rev-intro">Compara cada dato con el recorte de tu tarjeta. Los marcados en ámbar necesitan que los confirmes o los corrijas. Antes de firmar documentos, mira también placa, VIN y cédula aunque salgan verificados.</p>
+            <p class="rev-intro">Compara cada dato con el recorte de tu tarjeta. Los resaltados con borde grueso necesitan que los confirmes o los corrijas. Antes de firmar documentos, mira también placa, VIN y cédula aunque salgan verificados.</p>
             <div class="msg aviso" id="rev-prenda" hidden></div>
             <div id="rev-lista"></div>
           </section>
@@ -447,7 +428,7 @@
           </details>
         </div>
 
-        <div class="card" id="modo-mano" hidden>
+        <div class="card solo-cot" id="modo-mano" hidden>
           <h3 class="card-t">Elegir el vehículo</h3>
           <div class="field">
             <label for="tabla">Tipo de vehículo</label>
@@ -470,13 +451,13 @@
           </div>
         </div>
 
-        <fieldset class="card" id="candidatas" hidden>
+        <fieldset class="card solo-cot" id="candidatas" hidden>
           <legend>¿Cuál es la versión? Opciones del Ministerio</legend>
           <div id="cand-lista"></div>
           <p class="hint" id="cand-hint"></p>
         </fieldset>
 
-        <div class="card">
+        <div class="card solo-cot">
           <h3 class="card-t">Detalles del vehículo</h3>
           <div class="row two">
             <div class="field">
@@ -509,7 +490,7 @@
     </section>
 
     <!-- ============ PASO 2: COTIZACIÓN ============ -->
-    <section id="paso-2" class="panel" hidden aria-labelledby="h-paso2">
+    <section id="paso-2" class="panel solo-cot" hidden aria-labelledby="h-paso2">
       <h2 class="titulo-paso no-print" id="h-paso2" tabindex="-1">Arma la cotización</h2>
       <p class="intro no-print">Escribe los valores y la cotización se calcula sola, a la derecha. Los campos vacíos simplemente no aparecen.</p>
       <div class="grid">
@@ -634,7 +615,7 @@
   <!-- ============ PASO 3: FORMATOS ============ -->
   <section id="paso-3" class="panel no-print" hidden aria-labelledby="h-paso3">
     <h2 class="titulo-paso" id="h-paso3" tabindex="-1">Formatos de compra</h2>
-    <p class="intro">Elige un documento, mira cómo queda en la vista previa y descárgalo en Excel o en PDF. Se llenan solos con los datos que están más abajo. Los campos con borde ámbar vienen del OCR: verifícalos con la tarjeta antes de imprimir.</p>
+    <p class="intro">Elige un documento, mira cómo queda en la vista previa y descárgalo en Excel o en PDF. Se llenan solos con los datos que están más abajo. Los campos con borde punteado vienen de la lectura sin verificar: compáralos con la tarjeta antes de imprimir.</p>
     <h3 class="subtitulo">1 · Elige el documento</h3>
     <div class="docs" id="docs"></div>
     <div class="msg aviso" id="formato-aviso" hidden></div>
@@ -666,7 +647,7 @@
   </div>
 </dialog>
 
-<div class="barra-total no-print" id="barra-total" hidden>
+<div class="barra-total no-print solo-cot" id="barra-total" hidden>
   <div><small id="bt-t">Valor final</small><strong id="bt-valor"></strong></div>
   <button type="button" class="primary" id="bt-ver">Ver detalle</button>
 </div>
@@ -683,6 +664,9 @@
 const CONFIG = {
   supabaseUrl: "https://sqncxdtjmpqvfyzsvild.supabase.co",  // "" = mismo origen, para pruebas locales
   supabaseKey: "sb_publishable_MrzfQ_36vC77_R7zrJwicQ_A4Ja6l_e",
+  /* La cotización está oculta por ahora: del vehículo se pasa directo a los documentos.
+     Con true vuelve el paso de cotización (y la búsqueda del vehículo en las tablas del Ministerio). */
+  cotizacion: false,
   vigencia: 2026,
   concesionario: "Nombre del concesionario",
   fuente: "Resolución 20253040048935 de 2025 del Ministerio de Transporte y Decreto 1457 de 2025 (tarifas)",
@@ -701,6 +685,7 @@ const TIPOS = [
   { tabla: 9, nombre: "Híbridos" },
 ];
 
+const CON_COTIZACION = CONFIG.cotizacion === true;
 const $ = (id) => document.getElementById(id);
 const COP = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const MONTOS = ["precio", "descuento", "soat", "traspaso", "tramitador", "prenda", "factura", "fasecolda"];
@@ -758,7 +743,6 @@ function vehiculoListo() { return !!($("linea").value && (esNuevo() ? soloDigito
 
 /* Cada cambio del vehículo actualiza botón, resumen y pasos, y recalcula la cotización. */
 function actualizarBoton() {
-  $("ir-cot").disabled = !vehiculoListo();
   programarCalculo();
   actualizarResumen();
 }
@@ -841,41 +825,61 @@ function irAPaso(n) {
 
 /* Marca como hechos los pasos completos y resume cada uno en su subtítulo. */
 function actualizarPasos() {
-  const ok1 = vehiculoListo();
+  const ok1 = CON_COTIZACION ? vehiculoListo() : !!revision;
   const ok2 = !!(ultimo && monto("precio") > 0);
   const [llenos, total] = contarCampos();
   const ok3 = descargado;
   const marcar = (n, hecho) => document.querySelector(`.paso[data-paso="${n}"]`).classList.toggle("hecho", hecho);
   marcar(1, ok1); marcar(2, ok2); marcar(3, ok3);
-  $("paso1-sub").textContent = ok1 ? (($("placa").value.trim() || nombreVehiculo() || "Listo")) : "Fotos o a mano";
+  $("paso1-sub").textContent = ok1 ? (($("placa").value.trim() || nombreVehiculo() || "Listo")) : CON_COTIZACION ? "Fotos o a mano" : "Fotos de la tarjeta";
   $("paso2-sub").textContent = ok2 && ultimo.total ? COP.format(ultimo.total) : "Valores y trámites";
-  $("paso3-sub").textContent = llenos ? `${llenos} de ${total} campos` : "Excel de compra";
+  $("paso3-sub").textContent = llenos ? `${llenos} de ${total} campos` : CON_COTIZACION ? "Excel de compra" : "Excel y PDF";
 }
 
+const valorCampo = (id) => (($("f-" + id) && $("f-" + id).value) || "").trim().toUpperCase();
+
 function nombreVehiculo() {
+  if (!CON_COTIZACION) return [valorCampo("marca"), valorCampo("linea")].filter(Boolean).join(" ");
   if (tarjeta && (tarjeta.marca || tarjeta.linea)) return [tarjeta.marca, tarjeta.linea].filter(Boolean).join(" ");
   const l = lineas.find((x) => String(x.id) === $("linea").value);
   return l ? `${$("marca").value} ${l.linea}` : "";
 }
 
 /* La barra del resumen mantiene a la vista cuál es el vehículo y el valor final en todos los pasos. */
+function chipsVehiculo() {
+  if (!CON_COTIZACION) {
+    return [valorCampo("modelo") && "Modelo " + valorCampo("modelo"), valorCampo("cilindraje") && valorCampo("cilindraje") + " cc", valorCampo("placa")];
+  }
+  const l = lineas.find((x) => String(x.id) === $("linea").value);
+  return [
+    esNuevo() ? "Nuevo" : ($("anio").value ? (Number($("anio").value) === 2001 ? "Modelo 2001 o anterior" : "Modelo " + $("anio").value) : null),
+    tarjeta && tarjeta.cilindraje_cc ? tarjeta.cilindraje_cc + " cc" : (l && l.cilindraje ? l.cilindraje + " cc" : null),
+    $("placa").value.trim().toUpperCase() || null,
+  ];
+}
+
+/* El botón del paso 1. Sin cotización siempre se puede seguir: sin fotos, los datos se escriben a mano. */
+function actualizarContinuar() {
+  const b = $("ir-cot");
+  if (CON_COTIZACION) { b.disabled = !vehiculoListo(); return; }
+  b.disabled = leyendo;
+  b.textContent = revision ? "Continuar a los documentos →" : "Sin fotos: llenar los datos a mano →";
+  b.classList.toggle("primary", !!revision);
+}
+
 function actualizarResumen() {
-  const listo = vehiculoListo();
+  const listo = CON_COTIZACION ? vehiculoListo() : !!(nombreVehiculo() || valorCampo("placa"));
   $("resumen").hidden = !listo;
   if (listo) {
-    $("r-nombre").textContent = nombreVehiculo();
-    const l = lineas.find((x) => String(x.id) === $("linea").value);
-    const chips = [
-      esNuevo() ? "Nuevo" : ($("anio").value ? (Number($("anio").value) === 2001 ? "Modelo 2001 o anterior" : "Modelo " + $("anio").value) : null),
-      tarjeta && tarjeta.cilindraje_cc ? tarjeta.cilindraje_cc + " cc" : (l && l.cilindraje ? l.cilindraje + " cc" : null),
-      $("placa").value.trim().toUpperCase() || null,
-    ].filter(Boolean);
+    $("r-nombre").textContent = nombreVehiculo() || "Vehículo";
+    const chips = chipsVehiculo().filter(Boolean);
     $("r-chips").innerHTML = "";
     for (const c of chips) { const s = document.createElement("span"); s.className = "chip"; s.textContent = c; $("r-chips").append(s); }
     const conTotal = !!(ultimo && ultimo.total && monto("precio") > 0);
     $("r-total").hidden = !conTotal;
     if (conTotal) $("r-total-v").textContent = COP.format(ultimo.total);
   }
+  actualizarContinuar();
   actualizarPasos();
   actualizarBarraTotal();
 }
@@ -999,11 +1003,12 @@ async function procesarFotos() {
   const seq = ++lecturaSeq;
   const estado = $("foto-estado");
   const decir = (t) => { if (seq === lecturaSeq) estado.textContent = t; };
-  leyendo = true; $("caras").classList.add("ocupado");
+  leyendo = true; $("caras").classList.add("ocupado"); actualizarContinuar();
   LADOS.forEach((l) => { $("foto-" + l).disabled = true; });
   estado.hidden = false; estado.classList.add("leyendo"); decir("Preparando las fotos…");
   try {
-    const marcas = await cargarMarcasConocidas();
+    // La lista de marcas afina la lectura; si el servicio no responde, se lee sin ella.
+    const marcas = await cargarMarcasConocidas().catch(() => []);
     decir("Cargando el lector de texto (solo la primera vez)…");
     const ocr = await crearOCR();
     const lados = [];
@@ -1032,8 +1037,13 @@ async function procesarFotos() {
     pintarRevision(lados);
     const d = Lectura.aTarjeta(revision);
     llenarCamposFormato();
-    try { await aplicarTarjeta(d); }
-    catch (e) { mostrarError(e.message + " Los formatos de Excel sí se pueden llenar con lo leído."); }
+    if (CON_COTIZACION) {
+      try { await aplicarTarjeta(d); }
+      catch (e) { mostrarError(e.message + " Los formatos de Excel sí se pueden llenar con lo leído."); }
+    } else {
+      $("placa").value = (d.placa || "").toUpperCase();
+      decirLeido(d);
+    }
     const chicas = lados.filter((l) => l.tarjetaPx < 900).map((l) => l.lado);
     if (chicas.length) {
       const av = $("foto-aviso");
@@ -1097,6 +1107,7 @@ function sincronizarFormato(id) {
 }
 
 async function volverABuscarVehiculo() {
+  if (!CON_COTIZACION) return;
   mostrarError("");
   try { await aplicarTarjeta(Lectura.aTarjeta(revision)); }
   catch (e) { mostrarError(e.message + " Los formatos de Excel sí se pueden llenar con lo leído."); }
@@ -1159,6 +1170,13 @@ async function buscarCoincidencias(d, preferida) {
   return mejor;
 }
 
+function decirLeido(d) {
+  const partes = [d.placa, [d.marca, d.linea].filter(Boolean).join(" "), d.modelo, d.cilindraje_cc ? d.cilindraje_cc + " cc" : null]
+    .filter(Boolean);
+  $("foto-estado").hidden = false;
+  $("foto-estado").textContent = "Leído: " + partes.join(" · ") + ". Revisa que sea correcto.";
+}
+
 async function aplicarTarjeta(d) {
   if (!d || d.es_tarjeta === false) {
     throw new Error("La imagen no parece una licencia de tránsito. Toma otra foto del lado con los datos del vehículo.");
@@ -1170,10 +1188,7 @@ async function aplicarTarjeta(d) {
   const mejor = await buscarCoincidencias(d, t.tabla);
   tarjeta = d;
   $("placa").value = (d.placa || "").toUpperCase();
-  const partes = [d.placa, [d.marca, d.linea].filter(Boolean).join(" "), d.modelo, d.cilindraje_cc ? d.cilindraje_cc + " cc" : null]
-    .filter(Boolean);
-  $("foto-estado").hidden = false;
-  $("foto-estado").textContent = "Leído: " + partes.join(" · ") + ". Revisa que sea correcto.";
+  decirLeido(d);
 
   const avisos = [];
   if (!mejor) {
@@ -1303,14 +1318,14 @@ function actualizarProgreso() {
   if (!total) return;
   $("progreso-barra").style.width = Math.round((llenos / total) * 100) + "%";
   $("progreso-txt").textContent = llenos === total
-    ? "Todos los campos están completos. Ya puedes descargar el Excel."
+    ? "Todos los campos están completos. Ya puedes descargar los documentos."
     : `${llenos} de ${total} campos completos. Lo que falte puede quedar en blanco o completarse después en Excel.`;
   document.querySelectorAll("details.grupo").forEach((d) => {
     let ll = 0, tt = 0;
     d.querySelectorAll("[data-campo]").forEach((i) => { if (OPCIONALES.has(i.dataset.campo)) return; tt++; if (i.value.trim()) ll++; });
     const c = d.querySelector(".cuenta"); c.textContent = `${ll}/${tt}`; c.classList.toggle("completo", ll === tt);
   });
-  actualizarPasos();
+  actualizarResumen();
 }
 
 function limpiarCamposFormato() {
@@ -1332,7 +1347,7 @@ function guardarEmpresa() {
   guardar("ac.empresa", JSON.stringify(g));
 }
 
-/* Lo leído de la tarjeta se escribe en los campos; lo que no está verificado queda en ámbar. */
+/* Lo leído de la tarjeta se escribe en los campos; lo que no está verificado queda resaltado. */
 function llenarCamposFormato() {
   const valores = Formatos.valoresDesdeTarjeta(Lectura.aTarjeta(revision));
   let pendientes = 0;
@@ -1348,7 +1363,7 @@ function llenarCamposFormato() {
   }
   const av = $("formato-aviso");
   av.textContent = pendientes
-    ? "Los campos con borde ámbar no quedaron verificados: compáralos con la tarjeta (en el paso 1 tienes el recorte de cada uno)."
+    ? "Los campos con borde punteado no quedaron verificados: compáralos con la tarjeta (en el paso 1 tienes el recorte de cada uno)."
     : "Los datos de la tarjeta salieron verificados. Antes de firmar, compara placa, VIN y cédula con la tarjeta.";
   av.hidden = false;
   actualizarProgreso();
@@ -1681,7 +1696,9 @@ async function logoComoImagen() {
     const bmp = await createImageBitmap(await (await fetch("assets/ac-simbolo.png")).blob());
     const c = document.createElement("canvas");              // se reduce: a 28 mm bastan ~420 px
     c.width = 420; c.height = Math.round(bmp.height * 420 / bmp.width);
-    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const x = c.getContext("2d");
+    x.drawImage(bmp, 0, 0, c.width, c.height);
+    x.globalCompositeOperation = "source-in"; x.fillStyle = "#141414"; x.fillRect(0, 0, c.width, c.height);   // a una tinta
     return c.toDataURL("image/png");
   } catch (e) { return null; }
 }
@@ -1694,7 +1711,7 @@ async function construirPDF() {
   const { jsPDF } = await cargarJsPDF();
   const doc = new jsPDF({ unit: "mm", format: "a4", compress: true });
   const [W, H, M] = [210, 297, 18], ANCHO = W - 2 * M;
-  const INK = [10, 20, 48], MUTED = [86, 100, 138], AZUL = [31, 95, 224], ROJO = [229, 50, 43], SUAVE = [232, 238, 252], LINEA = [221, 225, 232];
+  const INK = [20, 20, 20], MUTED = [92, 92, 92], FUERTE = [30, 30, 30], SUAVE = [242, 242, 242], LINEA = [214, 214, 214];
   const txt = (t, x, y, o) => doc.text(pdfTexto(t), x, y, o);
   const fuente = (estilo, tam, color) => { doc.setFont("helvetica", estilo); doc.setFontSize(tam); doc.setTextColor(...color); };
   let y = 16;
@@ -1707,7 +1724,7 @@ async function construirPDF() {
   const dealer = CONFIG.concesionario && !/^Nombre del/i.test(CONFIG.concesionario) ? CONFIG.concesionario : "";
   if (dealer) { fuente("bold", 9, INK); txt(dealer.toUpperCase(), W - M, y + 6, { align: "right" }); }
   y += 19;
-  doc.setFillColor(...AZUL); doc.rect(M, y, 12, 1.2, "F"); doc.setFillColor(...ROJO); doc.rect(M + 12, y, 12, 1.2, "F");
+  doc.setDrawColor(...FUERTE); doc.setLineWidth(0.6); doc.line(M, y, W - M, y);
 
   // Título y número de cotización
   y += 11;
@@ -1737,8 +1754,8 @@ async function construirPDF() {
   // Total
   y += 7;
   if (y + 30 > H - 25) nuevaPagina();
-  doc.setFillColor(...SUAVE); doc.setDrawColor(...AZUL); doc.setLineWidth(0.4); doc.roundedRect(M, y, ANCHO, 25, 2.5, 2.5, "FD");
-  doc.setFillColor(...AZUL); doc.rect(M, y + 3, 1.6, 19, "F");
+  doc.setFillColor(...SUAVE); doc.setDrawColor(...FUERTE); doc.setLineWidth(0.4); doc.roundedRect(M, y, ANCHO, 25, 2.5, 2.5, "FD");
+  doc.setFillColor(...FUERTE); doc.rect(M, y + 3, 1.6, 19, "F");
   fuente("bold", 7.5, MUTED); txt(ultimo.totalTitulo.toUpperCase(), M + 7, y + 9, { charSpace: 0.6 });
   fuente("bold", 22, INK); txt(COP.format(ultimo.total), M + 7, y + 19.5);
   y += 33;
@@ -1783,6 +1800,28 @@ function guardarTramites() {
   guardar("ac.tramites", JSON.stringify({ traspaso: monto("traspaso"), tramitador: monto("tramitador"), prenda: monto("prenda") }));
 }
 
+/* ¿Hay algo que se perdería al empezar de nuevo? Los datos de la empresa se recuerdan, no cuentan. */
+function hayDatos() {
+  return !!(ultimo || tarjeta || revision || fotos.frente || fotos.reverso || $("placa").value
+    || [...document.querySelectorAll("[data-campo]")].some((i) => i.value.trim() && !CAMPOS_EMPRESA.includes(i.dataset.campo)));
+}
+
+/* Sin cotización: dos pasos (vehículo y documentos) y los textos que les corresponden. */
+function aplicarModo() {
+  document.body.classList.toggle("sin-cotizacion", !CON_COTIZACION);
+  if (CON_COTIZACION) return;
+  document.title = "Documentos de vehículos · AC Studio";
+  document.querySelector(".hero h1").textContent = "Documentos de vehículos";
+  document.querySelector(".hero .lead").textContent = "Sube las fotos de la tarjeta de propiedad, verifica los datos y descarga los documentos de la operación.";
+  document.querySelector(".pasos").setAttribute("aria-label", "Pasos");
+  document.querySelector('.paso[data-paso="3"] .n').textContent = "2";
+  document.querySelector('.paso[data-paso="3"] .t').firstChild.textContent = "Documentos";
+  $("h-paso1").textContent = "Tarjeta de propiedad";
+  document.querySelector("#paso-1 .intro").textContent = "Sube las dos fotos de la tarjeta (frente y reverso) para leer sus datos. Si no la tienes a la mano, puedes escribirlos en el paso de documentos.";
+  $("h-paso3").textContent = "Documentos";
+  $("atras-3").textContent = "← Vehículo";
+}
+
 function nueva() {
   ultimo = null; tarjeta = null; descargado = false; lineas = [];
   $("foto-estado").hidden = true; $("foto-aviso").hidden = true;
@@ -1792,7 +1831,7 @@ function nueva() {
   $("descuento-hint").hidden = true;
   mostrarError("");
   sinCotizacion();
-  cargarMarcas();
+  if (CON_COTIZACION) cargarMarcas();
   irAPaso(1);
 }
 
@@ -1806,10 +1845,10 @@ cargarEmpresa();
 
 // Pasos
 document.querySelectorAll(".paso").forEach((b) => b.addEventListener("click", () => irAPaso(Number(b.dataset.paso))));
-$("ir-cot").addEventListener("click", () => irAPaso(2));
+$("ir-cot").addEventListener("click", () => irAPaso(CON_COTIZACION ? 2 : 3));
 $("ir-formatos").addEventListener("click", () => irAPaso(3));
 $("atras-2").addEventListener("click", () => irAPaso(1));
-$("atras-3").addEventListener("click", () => irAPaso(2));
+$("atras-3").addEventListener("click", () => irAPaso(CON_COTIZACION ? 2 : 1));
 $("ir-paso1").addEventListener("click", () => irAPaso(1));
 $("bt-ver").addEventListener("click", () => $("cotizacion").scrollIntoView({ behavior: "smooth", block: "start" }));
 new IntersectionObserver(([e]) => { cotVisible = e.isIntersecting; actualizarBarraTotal(); }, { threshold: 0.15 }).observe($("cotizacion"));
@@ -1845,7 +1884,7 @@ $("usaPrenda").addEventListener("change", () => {
 });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); programarCalculo(); });
 $("pdf").addEventListener("click", descargarPDF);
-$("nueva").addEventListener("click", () => { if (!ultimo && !tarjeta && !$("placa").value || confirm("¿Empezar de nuevo? Se borrarán los datos de esta operación.")) nueva(); });
+$("nueva").addEventListener("click", () => { if (!hayDatos() || confirm("¿Empezar de nuevo? Se borrarán los datos de esta operación.")) nueva(); });
 
 // Fotos: elegir o arrastrar, cada una en su casilla
 for (const lado of LADOS) {
@@ -1866,9 +1905,10 @@ $("vista").addEventListener("click", (e) => { if (e.target === $("vista")) $("vi
 $("vista-pdf").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…", () => descargarPDFDoc(docVista)));
 $("vista-xlsx").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…", () => descargarExcelDoc(docVista)));
 
+aplicarModo();
 cargarRol();
 cargarTramites();
-cargarMarcas();
+if (CON_COTIZACION) cargarMarcas();
 actualizarResumen();
 </script>
 </body>

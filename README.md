@@ -1,22 +1,40 @@
-# AC Liquidador — cotizador de impuesto vehicular
+# AC Liquidador — documentos y cotización de vehículos
 
-Página para concesionarios que calcula el impuesto vehicular anual de un carro con la base
-gravable oficial del Ministerio de Transporte. No consulta portales de gobernaciones: usa las
-tablas del Ministerio guardadas en Supabase y las tarifas del decreto de Hacienda.
+Página para concesionarios que lee la tarjeta de propiedad con dos fotos y llena los documentos de la
+operación (FUN, compraventa y contrato de mandato). También sabe cotizar y calcular el impuesto vehicular con
+la base gravable oficial del Ministerio de Transporte (tablas guardadas en Supabase y tarifas del decreto de
+Hacienda); **esa parte está oculta por ahora**.
 
-## Cómo se usa (3 pasos)
+## Cómo se usa (2 pasos)
 
 1. **Vehículo.** Sube las dos fotos de la tarjeta de propiedad (frente y reverso, tocando o arrastrando) y
-   revisa lo leído, o elige el vehículo a mano. Si la línea no es única, se muestran las opciones del Ministerio con su avalúo
-   para elegir la versión exacta.
-2. **Cotización.** Elige la operación (somos vendedores o somos compradores), escribe los valores y los
-   trámites: la cotización se calcula sola mientras escribes. Se descarga en PDF. Ver "Los dos roles".
-3. **Documentos.** Elige el documento (FUN, compraventa o contrato de mandato), mira la vista previa y
+   revisa lo leído. Sin fotos, el botón de abajo lleva a escribir los datos a mano.
+2. **Documentos.** Elige el documento (FUN, compraventa o contrato de mandato), mira la vista previa y
    descárgalo en Excel o en PDF. Cada uno sale por separado y se llena solo. Se ve cuántos campos faltan por
    grupo.
 
-Arriba, un resumen con el vehículo y el valor final queda a la vista en todos los pasos; "Empezar de
-nuevo" borra la operación. En el celular, el valor final queda fijo abajo mientras se arma la cotización.
+Arriba, un resumen con el vehículo queda a la vista en los dos pasos; "Empezar de nuevo" borra la operación.
+
+## Mostrar u ocultar la cotización
+
+En `CONFIG`, al inicio del script de `index.html`:
+
+```js
+cotizacion: false,   // true: vuelve el paso de cotización
+```
+
+Con `false` (como está ahora) no se muestran el paso de cotización, la selección del vehículo a mano, las
+versiones del Ministerio ni los detalles que solo sirven para cotizar; tampoco se busca el vehículo en las
+tablas, así que una tarjeta de cualquier clase sirve para llenar documentos. Supabase solo se usa para la lista
+de marcas, que afina la lectura; si no responde, la tarjeta se lee igual. Con `true` la página vuelve a tener
+tres pasos (vehículo, cotización y documentos). El código de la cotización no se borró.
+
+## Apariencia
+
+Formal y en escala de grises: superficies planas, líneas finas y títulos con serifa, en modo oscuro o claro
+según el sistema. El logo se muestra a una tinta. Como no hay color, los estados se distinguen por la forma:
+lo que falta por revisar lleva borde grueso y etiqueta rellena con "!", lo verificado una etiqueta de
+contorno con "✓", y los campos sin verificar de los documentos, borde punteado.
 
 ## Archivos
 
@@ -58,7 +76,7 @@ Cómo lee (`lectura.js`):
 3. Vota las lecturas y las comprueba: dígito de control del VIN (cuando empieza por 1 a 5), VIN/serie/chasis
    entre sí, formato de placa, fechas reales y en orden, año modelo contra el VIN y listas de clase y servicio.
 4. Muestra 30 datos, cada uno junto a su recorte y con estado: verificado, revisar o no leído. Lo que no
-   queda verificado se confirma o se corrige, y pasa a los formatos (en ámbar mientras esté pendiente).
+   queda verificado se confirma o se corrige, y pasa a los formatos (resaltado mientras esté pendiente).
 
 - Los números exigen más coincidencias que las palabras. La limitación a la propiedad (prenda) y los demás
   campos que suelen venir con `******` **nunca** se dan por vacíos sin que la persona lo confirme.
@@ -92,7 +110,7 @@ dueño, consignaciones) quedaron fuera a propósito.
   fórmulas sigan vivas: si cambias un dato ahí, el documento se actualiza.
 
 Cómo se llenan: sube la foto de la tarjeta (frente y reverso), completa lo que no está en ella (dirección,
-teléfono y ciudad del propietario; datos del comprador) y revisa los campos con borde ámbar (placa, motor,
+teléfono y ciudad del propietario; datos del comprador) y revisa los campos con borde punteado (placa, motor,
 VIN, chasis, cédula): vienen del OCR, que los confunde, sobre todo con fotos pequeñas. En "Datos de la
 empresa" se pueden poner el nombre, el representante y el NIT; vacíos, se usan los de la plantilla.
 
@@ -125,7 +143,7 @@ en C3:C40). Si cambias de lugar alguno, hay que ajustar `CAMPOS` en `formatos.js
 los datos de la empresa de ejemplo (C42:C44, incluido un NIT de relleno): reemplázalos en Excel o escríbelos
 en la página.
 
-## Los dos roles de la cotización
+## Los dos roles de la cotización (oculta por ahora)
 
 | | Somos vendedores (el cliente compra) | Somos compradores (el cliente vende) |
 |---|---|---|
@@ -141,7 +159,7 @@ en la página.
   los 12 meses). Es una convención; confírmala con tu contador.
 - SOAT, prenda y descuento solo existen cuando somos vendedores. El rol elegido se recuerda en el navegador.
 
-## PDF de la cotización
+## PDF de la cotización (oculta por ahora)
 
 El botón "Descargar cotización en PDF" (paso 2) genera un PDF A4 con el logo, el vehículo, el detalle de
 valores, el total y las notas, con lo mismo que se ve en pantalla (usa jsPDF, cargado desde jsDelivr).

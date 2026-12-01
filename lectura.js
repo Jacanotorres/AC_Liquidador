@@ -645,7 +645,7 @@
           lecturas = lecturas.map((x) => { const m = T.elegirMarca(marcas, x.valor); return m ? { valor: m, peso: x.peso } : x; });
         }
         campos[id] = cruzados[id] || decidir(id, lecturas);
-        if (id === "marca" && campos[id].valor && !marcas.includes(campos[id].valor)) {
+        if (id === "marca" && marcas.length && campos[id].valor && !marcas.includes(campos[id].valor)) {
           campos[id].estado = "revisar"; campos[id].nota = "La marca no está en las tablas del Ministerio.";
         }
         campos[id].lado = l.lado;
