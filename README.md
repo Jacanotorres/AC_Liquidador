@@ -5,15 +5,16 @@ operación (FUN, compraventa y contrato de mandato). También sabe cotizar y cal
 la base gravable oficial del Ministerio de Transporte (tablas guardadas en Supabase y tarifas del decreto de
 Hacienda); **esa parte está oculta por ahora**.
 
-## Cómo se usa (2 pasos)
+## Cómo se usa (3 pasos)
 
 1. **Vehículo.** Sube las dos fotos de la tarjeta de propiedad (frente y reverso, tocando o arrastrando) y
    revisa lo leído. Sin fotos, el botón de abajo lleva a escribir los datos a mano.
 2. **Documentos.** Elige el documento (FUN, compraventa o contrato de mandato), mira la vista previa y
    descárgalo en Excel o en PDF. Cada uno sale por separado y se llena solo. Se ve cuántos campos faltan por
    grupo.
+3. **Cartas.** Arma la carta de responsabilidad o la de venta sin garantía, y la descarga en PDF o en Word.
 
-Arriba, un resumen con el vehículo queda a la vista en los dos pasos; "Empezar de nuevo" borra la operación.
+Arriba, un resumen con el vehículo queda a la vista en todos los pasos; "Empezar de nuevo" borra la operación.
 
 ## Mostrar u ocultar la cotización
 
@@ -27,7 +28,7 @@ Con `false` (como está ahora) no se muestran el paso de cotización, la selecci
 versiones del Ministerio ni los detalles que solo sirven para cotizar; tampoco se busca el vehículo en las
 tablas, así que una tarjeta de cualquier clase sirve para llenar documentos. Supabase solo se usa para la lista
 de marcas, que afina la lectura; si no responde, la tarjeta se lee igual. Con `true` la página vuelve a tener
-tres pasos (vehículo, cotización y documentos). El código de la cotización no se borró.
+cuatro pasos (vehículo, cotización, documentos y cartas). El código de la cotización no se borró.
 
 ## Apariencia
 
@@ -45,6 +46,8 @@ contorno con "✓", y los campos sin verificar de los documentos, borde punteado
 | `lectura.js` | Lee la tarjeta campo por campo desde las 2 fotos, vota y valida. |
 | `tarjeta.js` | Interpreta el texto de la tarjeta y la busca en las tablas del Ministerio. |
 | `formatos.js` | Llena la hoja Datos Basicos y deja un Excel por documento. |
+| `cartas.js` | Texto de las dos cartas; arma sus páginas, el PDF y el Word. |
+| `cartas-pantalla.js` | El paso de cartas: preguntas guiadas y la carta escribiéndose. |
 | `hoja.js`, `dibujo.js` | Leen una hoja de la plantilla y la dibujan en PDF y en la vista previa. |
 | `assets/` | Logo, íconos y `logo-runt.png` (copia en PNG del logo de RUNT del FUN). |
 | `supabase-base-gravable.sql` | Tablas, políticas (solo lectura pública) y funciones `avaluo_marcas`, `avaluo_lineas`, `calcular_impuesto_vehicular`. |
@@ -143,6 +146,22 @@ en C3:C40). Si cambias de lugar alguno, hay que ajustar `CAMPOS` en `formatos.js
 los datos de la empresa de ejemplo (C42:C44, incluido un NIT de relleno): reemplázalos en Excel o escríbelos
 en la página.
 
+## Cartas de responsabilidad y de venta sin garantía
+
+El último paso arma dos cartas y las descarga en PDF o Word:
+
+- **Carta de responsabilidad:** quien recibe el carro asume desde la fecha gastos, daños y fotomultas.
+- **Declaración de venta de vehículo usado sin garantía:** el comprador acepta el carro como está.
+
+Los datos del carro son los mismos de los documentos (se corrigen en cualquiera de los dos pasos). Quien
+entrega y quien recibe se toman del propietario o del comprador, o se escriben aparte, y sirven para ambas
+cartas. La hoja en pantalla se va llenando y cada espacio lleva a su pregunta. Los datos leídos sin
+verificar muestran el recorte de la tarjeta para confirmarlos.
+
+- El texto de las cartas está en `CARTAS`, dentro de `cartas.js`: cada `{dato}` es un espacio que se llena.
+- `CONFIG.cartas` (en `index.html`): ciudad que sale por defecto, centros de diagnóstico sugeridos y
+  `marcaDeAgua` (el logo de fondo; `""` lo quita).
+
 ## Los dos roles de la cotización (oculta por ahora)
 
 | | Somos vendedores (el cliente compra) | Somos compradores (el cliente vende) |
@@ -203,4 +222,5 @@ npm install jszip jspdf                    # solo para las tres siguientes
 node herramientas/probar_formatos.js       # llenado del Excel con una plantilla mínima inventada
 node herramientas/probar_plantilla.js      # la plantilla integrada no trae datos de personas y se llena bien
 node herramientas/probar_documentos.js     # los 3 documentos: páginas, textos, PDF y Excel individual
+node herramientas/probar_cartas.js         # las 2 cartas: textos, páginas, PDF y Word
 ```

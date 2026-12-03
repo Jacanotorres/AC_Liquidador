@@ -86,10 +86,10 @@
 
   /* Pasos: pestañas numeradas; la activa lleva una regla gruesa */
   .pasos {
-    position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr);
+    position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr);
     margin: 0 0 22px; background: var(--bg); border-bottom: 1px solid var(--linea);
   }
-  .sin-cotizacion .pasos { grid-template-columns: repeat(2, 1fr); }
+  .sin-cotizacion .pasos { grid-template-columns: repeat(3, 1fr); }
   .paso {
     display: flex; align-items: center; gap: 12px; text-align: left; padding: 13px 6px 12px; min-height: 66px;
     background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); margin-bottom: -1px;
@@ -110,7 +110,9 @@
     .paso { padding: 10px 4px 9px; gap: 8px; min-height: 56px; justify-content: center; }
     .paso .t { font-size: 13px; }
     .paso .t small { display: none; }
-    .sin-cotizacion .paso .t small { display: block; font-size: 11px; max-width: 110px; }
+    .sin-cotizacion .paso .t small { display: block; font-size: 11px; max-width: 76px; }
+    body:not(.sin-cotizacion) .paso { flex-direction: column; gap: 3px; text-align: center; font-size: 12px; }
+    .sin-cotizacion .paso { gap: 6px; padding-left: 0; padding-right: 0; }
   }
 
   .resumen {
@@ -140,11 +142,11 @@
   label, .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
   .hint { font-size: 12.5px; color: var(--muted); margin-top: 7px; line-height: 1.5; }
   .hint.err { color: var(--ink); font-weight: 600; }
-  select, input[type="text"], input[type="password"], textarea {
+  select, input[type="text"], input[type="date"], input[type="password"], textarea {
     width: 100%; min-height: 46px; padding: 10px 13px; font: inherit; font-size: 15px; color: var(--ink);
     background: var(--panel-2); border: 1px solid var(--linea-fuerte); border-radius: 4px;
   }
-  select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), textarea:hover { border-color: var(--ink); }
+  select:hover:not(:disabled), input[type="text"]:hover:not(:disabled), input[type="date"]:hover, textarea:hover { border-color: var(--ink); }
   select option { background: var(--option-bg); color: var(--ink); }
   input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
   select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -275,6 +277,75 @@
   @media (min-width: 860px) { .campos { grid-template-columns: 1fr 1fr 1fr; } }
   input[type="text"].dudoso { border: 2px dashed var(--ink); padding: 9px 12px; }
 
+  /* Cartas: preguntas a la izquierda y la hoja escribiéndose a la derecha */
+  .k-tipos { display: grid; gap: 12px; grid-template-columns: 1fr; margin-bottom: 20px; }
+  @media (min-width: 680px) { .k-tipos { grid-template-columns: 1fr 1fr; } }
+  .k-tipo { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 16px 18px; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; cursor: pointer; }
+  .k-tipo:hover { border-color: var(--linea-fuerte); }
+  .k-tipo:has(input:checked) { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); background: var(--panel-2); }
+  .k-tipo:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .k-tipo input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--ink); }
+  .k-tipo-t { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .k-tipo-t strong { font: 600 17px/1.3 var(--serif); color: var(--ink); }
+  .k-tipo-t .k-firma { color: var(--ink); font-weight: 500; }
+  .k-tipo-t .k-cuenta { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .k-estado { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .k-estado .progreso { flex: 1 1 240px; margin: 0; }
+  .k-cuerpo { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .k-cuerpo { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: start; }
+    .k-columna { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; }
+  }
+  @media (min-width: 900px) { .k-ver { display: none; } }   /* en pantallas anchas la hoja ya está al lado */
+  .k-columna { scroll-margin-top: 80px; }
+  .k-bloque + .k-bloque { margin-top: 18px; }
+  .k-num { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 10px; border-radius: 50%; border: 1px solid var(--ink); letter-spacing: 0; }
+  .k-explica { margin: -8px 0 16px; font-size: 13px; color: var(--muted); }
+  .k-campo { scroll-margin: 100px; min-width: 0; }
+  /* Los datos del carro van de a dos para no alargar la página; los largos y los sin verificar, a lo ancho */
+  .k-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); column-gap: 14px; align-items: start; grid-auto-flow: dense; }
+  .k-rejilla [data-k="servicio"], .k-rejilla [data-k="motor"], .k-rejilla [data-k="chasis"], .k-rejilla [data-k="vin"], .k-rejilla [data-estado="dudoso"] { grid-column: 1 / -1; }
+  /* Dónde está cada dato en la tarjeta: solo cuando falta o se está escribiendo */
+  .k-rejilla .k-campo[data-estado="ok"]:not(:focus-within) .hint { display: none; }
+  .k-rejilla .field { margin-bottom: 14px; }
+  .k-campo[data-estado="falta"] label::after { content: "Falta"; margin-left: 8px; padding: 1px 7px; border-radius: 3px; font-size: 10.5px; font-weight: 700; background: var(--ink); color: var(--bg); }
+  .k-campo[data-estado="ok"] label::after { content: " ✓"; color: var(--muted); }
+  .k-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .k-chips button { min-height: 34px; padding: 4px 12px; font-size: 12.5px; }
+  button.suave[aria-pressed="true"] { background: var(--boton); color: var(--boton-ink); border-color: var(--boton); }
+  .k-revisar { margin-top: 8px; padding: 10px; border: 1px dashed var(--ink); border-radius: 4px; font-size: 12.5px; }
+  .k-revisar canvas { display: block; width: 100%; height: 44px; object-fit: contain; object-position: left; margin: 8px 0; }
+  .k-revisar button { display: block; margin-top: 8px; }
+  .k-persona h4 { margin: 0 0 2px; font: 600 16px/1.3 var(--serif); }
+  .k-persona .k-explica { margin: 0 0 10px; }
+  .k-persona .k-vacia { margin: 0 0 12px; }
+  .k-fuente { margin-bottom: 14px; }
+  .k-fuente label { font-size: 13px; padding: 7px 8px; }
+  .k-cambiar { width: 100%; margin: 0 0 20px; }
+  .k-ojo { margin-bottom: 0; }
+
+  /* La hoja se ve como saldrá impresa: blanca y con letra de documento, también en modo oscuro */
+  .hoja { position: relative; isolation: isolate; background: #fff; color: #111; border-radius: 3px; padding: 9% 9% 10%; font: 13px/1.6 Helvetica, Arial, sans-serif; box-shadow: 0 2px 14px rgba(0, 0, 0, .28); overflow: hidden; }
+  .hoja-marca { position: absolute; z-index: -1; left: 14%; width: 72%; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .hoja-p { margin: 0; }
+  .hoja-p.centro { text-align: center; }
+  .hoja-p.vineta { padding-left: 2.6em; position: relative; }
+  .hoja-p.vineta::before { content: "•"; position: absolute; left: 1.3em; }
+  .hoja-firmas { display: flex; gap: 24px; }
+  .hoja-firmas > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hoja .hueco {
+    display: inline; min-height: 0; margin: 0; padding: 0 3px; font: inherit; font-weight: 700; line-height: inherit; color: #111; text-align: left; text-transform: none;
+    background: transparent; border: 0; border-bottom: 1px solid #b5b5b5; border-radius: 0; overflow-wrap: anywhere; white-space: normal;
+  }
+  .hoja .hueco:hover:not(:disabled) { background: #e6e6e6; border-color: #111; }
+  .hoja .hueco:active:not(:disabled) { transform: none; }
+  .hoja .hueco.vacio { font-weight: 500; font-size: .9em; color: #333; background: #ececec; border: 1px dashed #555; border-radius: 3px; padding: 0 8px; }
+  .hoja .hueco.dudoso { border-bottom: 2px dashed #111; }
+  .hoja .hueco.activo, .hoja .hueco.activo:hover:not(:disabled) { background: #111; color: #fff; border-color: #111; }
+  .hoja button.hueco:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  .k-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+  .k-acciones button { flex: 1 1 140px; }
+
   /* Documentos: una sola lista, como un índice de expediente */
   .docs { margin-bottom: 30px; background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; counter-reset: doc; }
   .doc { display: grid; gap: 14px; align-items: center; padding: 20px 22px; counter-increment: doc; }
@@ -371,6 +442,7 @@
     <button type="button" class="paso activo" data-paso="1" aria-current="step"><span class="n">1</span><span class="t">Vehículo<small id="paso1-sub">Fotos o a mano</small></span></button>
     <button type="button" class="paso solo-cot" data-paso="2"><span class="n">2</span><span class="t">Cotización<small id="paso2-sub">Valores y trámites</small></span></button>
     <button type="button" class="paso" data-paso="3"><span class="n">3</span><span class="t">Formatos<small id="paso3-sub">Excel de compra</small></span></button>
+    <button type="button" class="paso" data-paso="4"><span class="n">4</span><span class="t">Cartas<small id="paso4-sub">Responsabilidad y garantía</small></span></button>
   </nav>
 
   <div class="msg error no-print" id="error" role="alert" hidden></div>
@@ -630,6 +702,39 @@
     </div>
     <div class="pasos-nav">
       <button type="button" class="atras" id="atras-3">← Cotización</button>
+      <button type="button" class="primary" id="ir-cartas">Continuar a las cartas →</button>
+    </div>
+  </section>
+
+  <!-- ============ PASO 4: CARTAS ============ -->
+  <section id="paso-4" class="panel no-print" hidden aria-labelledby="h-paso4">
+    <h2 class="titulo-paso" id="h-paso4" tabindex="-1">Cartas de entrega</h2>
+    <p class="intro">Elige la carta, completa lo que falta y mira cómo se va escribiendo. También puedes tocar cualquier espacio de la hoja para llenarlo.</p>
+    <div class="k-tipos" id="carta-tipos" role="radiogroup" aria-label="Qué carta vas a hacer"></div>
+    <div class="k-estado">
+      <div class="progreso">
+        <div class="barra-p"><i id="carta-barra"></i></div>
+        <div class="txt" id="carta-cuenta" aria-live="polite"></div>
+      </div>
+      <button type="button" id="carta-siguiente"></button>
+      <button type="button" class="k-ver" id="carta-ver-hoja">Ver la hoja ↓</button>
+    </div>
+    <div class="k-cuerpo">
+      <div id="carta-preguntas"></div>
+      <div class="k-columna" id="carta-columna">
+        <h3 class="subtitulo">Así va quedando</h3>
+        <div class="hoja" id="carta-hoja"></div>
+      </div>
+    </div>
+    <div class="msg aviso" id="carta-aviso" hidden></div>
+    <div class="msg ok" id="carta-ok" hidden></div>
+    <div class="k-acciones">
+      <button type="button" id="carta-vista">Vista previa</button>
+      <button type="button" id="carta-word">Descargar Word</button>
+      <button type="button" class="primary" id="carta-pdf">Descargar PDF</button>
+    </div>
+    <div class="pasos-nav">
+      <button type="button" class="atras" id="atras-4">← Documentos</button>
     </div>
   </section>
 </div>
@@ -658,6 +763,7 @@
 <script src="hoja.js"></script>
 <script src="dibujo.js"></script>
 <script src="cotizacion.js"></script>
+<script src="cartas.js"></script>
 <script>
 /* Configuración: pegar la URL del proyecto y la llave pública (anon o publishable) de Supabase.
    La llave pública es segura aquí: las tablas son de solo lectura (ver supabase-base-gravable.sql). */
@@ -670,6 +776,8 @@ const CONFIG = {
   vigencia: 2026,
   concesionario: "Nombre del concesionario",
   fuente: "Resolución 20253040048935 de 2025 del Ministerio de Transporte y Decreto 1457 de 2025 (tarifas)",
+  /* Cartas de responsabilidad y de venta sin garantía. marcaDeAgua: "" para quitar el logo de fondo. */
+  cartas: { ciudad: "Cali", marcaDeAgua: "assets/marca-agua-cartas.jpg", centrosDiagnostico: ["Colserauto Cali"] },
   /* Valores de ejemplo para precargar; cada concesionario los ajusta en pantalla y quedan guardados. */
   tramites: { traspaso: 180000, tramitador: 180000, prenda: 280000 },
   /* Retención en la fuente cuando el cliente nos vende el carro: porcentaje del valor de Fasecolda. */
@@ -811,7 +919,7 @@ function alternarEstado() {
 
 function irAPaso(n) {
   pasoActual = n;
-  for (const i of [1, 2, 3]) $("paso-" + i).hidden = i !== n;
+  for (const i of [1, 2, 3, 4]) $("paso-" + i).hidden = i !== n;
   document.querySelectorAll(".paso").forEach((b) => {
     const activo = Number(b.dataset.paso) === n;
     b.classList.toggle("activo", activo);
@@ -831,6 +939,7 @@ function actualizarPasos() {
   const ok3 = descargado;
   const marcar = (n, hecho) => document.querySelector(`.paso[data-paso="${n}"]`).classList.toggle("hecho", hecho);
   marcar(1, ok1); marcar(2, ok2); marcar(3, ok3);
+  if (typeof resumenCartas === "function") { marcar(4, cartasDescargadas()); $("paso4-sub").textContent = resumenCartas(); }
   $("paso1-sub").textContent = ok1 ? (($("placa").value.trim() || nombreVehiculo() || "Listo")) : CON_COTIZACION ? "Fotos o a mano" : "Fotos de la tarjeta";
   $("paso2-sub").textContent = ok2 && ultimo.total ? COP.format(ultimo.total) : "Valores y trámites";
   $("paso3-sub").textContent = llenos ? `${llenos} de ${total} campos` : CON_COTIZACION ? "Excel de compra" : "Excel y PDF";
@@ -1325,6 +1434,7 @@ function actualizarProgreso() {
     d.querySelectorAll("[data-campo]").forEach((i) => { if (OPCIONALES.has(i.dataset.campo)) return; tt++; if (i.value.trim()) ll++; });
     const c = d.querySelector(".cuenta"); c.textContent = `${ll}/${tt}`; c.classList.toggle("completo", ll === tt);
   });
+  if (typeof pintarCartas === "function") pintarCartas();   // las cartas usan estos mismos campos
   actualizarResumen();
 }
 
@@ -1457,10 +1567,10 @@ function avisoDescarga(nombre) {
   descargado = true; actualizarPasos();
 }
 
-async function conCarga(boton, texto, tarea) {
+async function conCarga(boton, texto, tarea, zona = "formato") {
   const antes = boton.textContent; boton.disabled = true; boton.textContent = texto;
   try { await tarea(); }
-  catch (e) { const av = $("formato-aviso"); av.textContent = e.message; av.hidden = false; $("formato-ok").hidden = true; }
+  catch (e) { const av = $(zona + "-aviso"); av.textContent = e.message; av.hidden = false; $(zona + "-ok").hidden = true; }
   finally { boton.disabled = false; boton.textContent = antes; }
 }
 
@@ -1480,24 +1590,29 @@ async function descargarExcelDoc(doc) {
   avisoDescarga(nombre);
 }
 
-async function abrirVista(doc) {
+function abrirVista(doc) {
   docVista = doc;
+  return mostrarVista(doc.nombre, "Descargar Excel", async () => (await paginasDe(doc)).paginas);
+}
+
+/* La usan los documentos y las cartas: cambia el segundo formato de descarga (Excel o Word). */
+async function mostrarVista(titulo, otroFormato, obtenerPaginas) {
   const dlg = $("vista"), cuerpo = $("vista-cuerpo");
-  $("vista-titulo").textContent = doc.nombre; $("vista-nota").textContent = "";
+  $("vista-titulo").textContent = titulo; $("vista-nota").textContent = ""; $("vista-xlsx").textContent = otroFormato;
   cuerpo.innerHTML = '<p class="empty">Preparando la vista previa…</p>';
   if (!dlg.open) dlg.showModal();
   try {
-    const r = await paginasDe(doc);
-    const imgs = await Dibujo.cargarImagenes(r.paginas);
+    const paginas = await obtenerPaginas();
+    const imgs = await Dibujo.cargarImagenes(paginas);
     cuerpo.innerHTML = "";
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    r.paginas.forEach((pg, i) => {
+    paginas.forEach((pg, i) => {
       const c = document.createElement("canvas");
-      c.setAttribute("role", "img"); c.setAttribute("aria-label", `${doc.nombre}, página ${i + 1} de ${r.paginas.length}`);
+      c.setAttribute("role", "img"); c.setAttribute("aria-label", `${titulo}, página ${i + 1} de ${paginas.length}`);
       cuerpo.append(c);
       Dibujo.aCanvas(c, pg, imgs, Math.min(3, (cuerpo.clientWidth - 40) * dpr / pg.ancho));
     });
-    $("vista-nota").textContent = `${r.paginas.length} ${r.paginas.length === 1 ? "página" : "páginas"} · así se verá al descargarlo`;
+    $("vista-nota").textContent = `${paginas.length} ${paginas.length === 1 ? "página" : "páginas"} · así se verá al descargarlo`;
   } catch (e) { cuerpo.innerHTML = ""; const p = document.createElement("p"); p.className = "hint err"; p.textContent = e.message; cuerpo.append(p); }
 }
 
@@ -1802,7 +1917,7 @@ function guardarTramites() {
 
 /* ¿Hay algo que se perdería al empezar de nuevo? Los datos de la empresa se recuerdan, no cuentan. */
 function hayDatos() {
-  return !!(ultimo || tarjeta || revision || fotos.frente || fotos.reverso || $("placa").value
+  return !!(ultimo || tarjeta || revision || fotos.frente || fotos.reverso || $("placa").value || (typeof cartasConDatos === "function" && cartasConDatos())
     || [...document.querySelectorAll("[data-campo]")].some((i) => i.value.trim() && !CAMPOS_EMPRESA.includes(i.dataset.campo)));
 }
 
@@ -1812,10 +1927,11 @@ function aplicarModo() {
   if (CON_COTIZACION) return;
   document.title = "Documentos de vehículos · AC Studio";
   document.querySelector(".hero h1").textContent = "Documentos de vehículos";
-  document.querySelector(".hero .lead").textContent = "Sube las fotos de la tarjeta de propiedad, verifica los datos y descarga los documentos de la operación.";
+  document.querySelector(".hero .lead").textContent = "Sube las fotos de la tarjeta de propiedad, verifica los datos y descarga los documentos y las cartas de la operación.";
   document.querySelector(".pasos").setAttribute("aria-label", "Pasos");
   document.querySelector('.paso[data-paso="3"] .n').textContent = "2";
   document.querySelector('.paso[data-paso="3"] .t').firstChild.textContent = "Documentos";
+  document.querySelector('.paso[data-paso="4"] .n').textContent = "3";
   $("h-paso1").textContent = "Tarjeta de propiedad";
   document.querySelector("#paso-1 .intro").textContent = "Sube las dos fotos de la tarjeta (frente y reverso) para leer sus datos. Si no la tienes a la mano, puedes escribirlos en el paso de documentos.";
   $("h-paso3").textContent = "Documentos";
@@ -1831,6 +1947,7 @@ function nueva() {
   $("descuento-hint").hidden = true;
   mostrarError("");
   sinCotizacion();
+  reiniciarCartas();
   if (CON_COTIZACION) cargarMarcas();
   irAPaso(1);
 }
@@ -1902,8 +2019,12 @@ for (const lado of LADOS) {
 // Formatos
 $("vista-cerrar").addEventListener("click", () => $("vista").close());
 $("vista").addEventListener("click", (e) => { if (e.target === $("vista")) $("vista").close(); });   // clic fuera = cerrar
-$("vista-pdf").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…", () => descargarPDFDoc(docVista)));
-$("vista-xlsx").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…", () => descargarExcelDoc(docVista)));
+$("vista-pdf").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…",
+  () => (docVista.carta ? descargarCarta("pdf") : descargarPDFDoc(docVista)), docVista.carta ? "carta" : "formato"));
+$("vista-xlsx").addEventListener("click", (e) => conCarga(e.currentTarget, "Generando…",
+  () => (docVista.carta ? descargarCarta("docx") : descargarExcelDoc(docVista)), docVista.carta ? "carta" : "formato"));
+$("ir-cartas").addEventListener("click", () => irAPaso(4));
+$("atras-4").addEventListener("click", () => irAPaso(3));
 
 aplicarModo();
 cargarRol();
@@ -1911,5 +2032,6 @@ cargarTramites();
 if (CON_COTIZACION) cargarMarcas();
 actualizarResumen();
 </script>
+<script src="cartas-pantalla.js"></script>
 </body>
 </html>
